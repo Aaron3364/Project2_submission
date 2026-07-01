@@ -1,0 +1,69 @@
+Project2 Submission Label Completeness Report
+
+Purpose
+-------
+This report checks whether the packaged training data have the labels required by the Stage1-Stage4 pipeline.
+
+Expected unique trials from packaged real + virtual IMU data:
+148
+
+Packaged label coverage after completion:
+
+Stage 1 labels
+- Directory: data/all_subject_pelvis_relative_coordinates
+- Purpose: pelvis-relative segment/position labels used for Stage 1, with knee/ankle labels loaded from Stage 2 all-lower-joint coordinates when stage1_label_set=knee_ankle.
+- Files: 148
+- Missing expected trials: 0
+
+Stage 2 labels
+- Directory: data/all_subject_all_lower_joint_gt
+- Purpose: all lower-limb joint positions, 8 x 3 = 24 dimensions per frame.
+- Files: 149
+- Missing expected trials: 0
+
+Stage 3 labels
+- Directory: data/all_subject_lower_limb_rotation_6d
+- Purpose: lower-limb Rot6D labels, 6 x 6 = 36 dimensions per frame.
+- Files: 146
+- Missing expected trials: 0
+
+Additional alignment files
+- Directory: outputs/extracted_walk_imu/S1_S2_filtered_peak200_w2peak20_aligned_rotation6d
+- Purpose: aligned source CSV files used to recover Mocap frame indices for real IMU samples.
+- Files: 69
+
+Condition fallback
+------------------
+Four real IMU samples have a path condition that differs from the canonical condition implied by the trial id:
+
+- P10 / hemi100201
+- P13 / hemi130105
+- P17 / hemi170101
+- P6 / hemi060201
+
+The training code now first searches the path condition and then falls back to the canonical trial-id condition:
+
+- hemiXX01XX -> with_cane
+- hemiXX02XX -> without_cane
+
+Smoke test
+----------
+A 1-epoch mixed-training smoke test was run after label completion:
+
+Command:
+python scripts/train_mixed.py --run_training --max_epochs 1 --batch_size 96 --output_dir training_smoke/mixed_complete_labels_smoke --cpu
+
+Observed data flow:
+- Real windows: 1811
+- Virtual windows: 4101
+- Train windows: 5363
+- Validation windows: 267
+- Test windows: 282
+- Real skipped trials: 0
+- Virtual skipped trials: 0
+- x shape:  (5912, 120, 26)
+- y1 shape: (5912, 120, 12)
+- y2 shape: (5912, 120, 24)
+- y3 shape: (5912, 120, 36)
+
+Temporary training outputs were removed after the smoke test.

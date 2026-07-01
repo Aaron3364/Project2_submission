@@ -71,26 +71,39 @@ def make_loaders(x: np.ndarray, y: np.ndarray, train_idx: np.ndarray, valid_idx:
 
 
 def find_label_path(kind: str, subject: str, condition: str, trial: str) -> Path:
+    trial_condition = "with_cane" if trial[6:8] == "01" else "without_cane" if trial[6:8] == "02" else condition
+    conditions = [condition]
+    if trial_condition not in conditions:
+        conditions.append(trial_condition)
     if kind == "pos":
-        rel = Path("pelvis_relative_coordinates") / condition / f"{trial}_pelvis_relative_coordinates.csv"
-        candidates = [
-            Path("all_subject_pelvis_relative_coordinates") / subject / condition / f"{trial}_pelvis_relative_coordinates.csv",
-            Path("Yan_Stroke Experiment Data") / subject / "patient_kinematics" / rel,
-            Path("Yan_Stroke Experiment Data") / subject / "Patient Kinematics" / rel,
-        ]
+        candidates = []
+        for cond in conditions:
+            rel = Path("pelvis_relative_coordinates") / cond / f"{trial}_pelvis_relative_coordinates.csv"
+            candidates.extend([
+                Path("data") / "all_subject_pelvis_relative_coordinates" / subject / cond / f"{trial}_pelvis_relative_coordinates.csv",
+                Path("all_subject_pelvis_relative_coordinates") / subject / cond / f"{trial}_pelvis_relative_coordinates.csv",
+                Path("Yan_Stroke Experiment Data") / subject / "patient_kinematics" / rel,
+                Path("Yan_Stroke Experiment Data") / subject / "Patient Kinematics" / rel,
+            ])
     elif kind == "lower":
-        rel = Path("all_lower_joint_gt") / condition / f"{trial}_all_lower_joint_gt.csv"
-        candidates = [
-            Path("all_subject_all_lower_joint_gt") / subject / condition / f"{trial}_all_lower_joint_gt.csv",
-            Path("Yan_Stroke Experiment Data") / subject / "patient_kinematics" / rel,
-            Path("Yan_Stroke Experiment Data") / subject / "Patient Kinematics" / rel,
-        ]
+        candidates = []
+        for cond in conditions:
+            rel = Path("all_lower_joint_gt") / cond / f"{trial}_all_lower_joint_gt.csv"
+            candidates.extend([
+                Path("data") / "all_subject_all_lower_joint_gt" / subject / cond / f"{trial}_all_lower_joint_gt.csv",
+                Path("all_subject_all_lower_joint_gt") / subject / cond / f"{trial}_all_lower_joint_gt.csv",
+                Path("Yan_Stroke Experiment Data") / subject / "patient_kinematics" / rel,
+                Path("Yan_Stroke Experiment Data") / subject / "Patient Kinematics" / rel,
+            ])
     elif kind == "rot":
-        candidates = [
-            Path("all_subject_lower_limb_rotation_6d") / subject / condition / f"{trial}_lower_limb_rotation_6d.csv",
-            Path("Yan_Stroke Experiment Data") / subject / "patient_kinematics" / "all_lower_limb_rotation_6d" / condition / f"{trial}_lower_limb_rotation_6d.csv",
-            Path("Yan_Stroke Experiment Data") / subject / "Patient Kinematics" / "all_lower_limb_rotation_6d" / condition / f"{trial}_lower_limb_rotation_6d.csv",
-        ]
+        candidates = []
+        for cond in conditions:
+            candidates.extend([
+                Path("data") / "all_subject_lower_limb_rotation_6d" / subject / cond / f"{trial}_lower_limb_rotation_6d.csv",
+                Path("all_subject_lower_limb_rotation_6d") / subject / cond / f"{trial}_lower_limb_rotation_6d.csv",
+                Path("Yan_Stroke Experiment Data") / subject / "patient_kinematics" / "all_lower_limb_rotation_6d" / cond / f"{trial}_lower_limb_rotation_6d.csv",
+                Path("Yan_Stroke Experiment Data") / subject / "Patient Kinematics" / "all_lower_limb_rotation_6d" / cond / f"{trial}_lower_limb_rotation_6d.csv",
+            ])
     else:
         raise ValueError(kind)
     for path in candidates:

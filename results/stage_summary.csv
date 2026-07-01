@@ -1,0 +1,5 @@
+stage,target,rmse,mae,nrmse,pcc,r2,unit,extra_metric,extra_value,n
+stage1,knee_ankle_positions,15.785154342651367,9.226404190063477,,,,mm,,,267
+stage2,all_lower_joint_positions,11.670644760131836,6.000076770782471,,,,mm,mpjpe_mm,12.479743003845215,267
+stage3,6d_rotations,0.03225259110331535,0.020652009174227715,,,,rot6d,geodesic_error_deg,3.378098726272583,267
+stage4,sagittal_angles_continuous_weighted,3.34141745851546,2.4105681620036976,,0.9968582197819598,0.9935660771820529,deg,num_test_trials,65,138480
