@@ -29,6 +29,14 @@ Project2_Submission/
 |   |-- train_mixed.py
 |   |-- evaluate_stage1234.py
 |   `-- plot_joint_angle_curves.py
+|-- model_code/
+|   |-- model_stage1.py
+|   |-- model_stage2.py
+|   |-- model_stage3.py
+|   |-- run_mixed_real_virtual_s1s2_stage1234.py
+|   |-- run_s1s2_mocap_s3_frame_stage1234.py
+|   |-- run_single_gait_cycle_stage1234.py
+|   `-- ...
 |-- source_outputs/
 |   |-- stage1/
 |   |-- stage2/
@@ -51,10 +59,11 @@ Project2_Submission/
 - `ENVIRONMENT.md`：环境配置说明，包括依赖安装、CUDA 检查和脚本快速测试命令。
 - `environment.yml`：conda 环境配置文件。
 - `requirements.txt`：pip 依赖列表。
-- `scripts/train_real_only.py`：real-only baseline 的配置说明脚本。由于本提交包不包含原始大数据和完整模型代码，因此该脚本不在包内重新训练神经网络。
-- `scripts/train_mixed.py`：mixed training 的配置说明与复现入口。使用 `--reproduce_results` 可以从 `source_outputs/` 重新生成结果表格和图。
+- `scripts/train_real_only.py`：real-only baseline 的运行入口。使用 `--run_training` 可调用 `model_code/` 中的完整 real-only Stage1-Stage4 pipeline；使用 `--reproduce_results` 可重新生成已打包结果表和图。
+- `scripts/train_mixed.py`：mixed training 的运行入口。使用 `--run_training` 可调用 `model_code/` 中的完整 mixed real + virtual IMU pipeline；使用 `--reproduce_results` 可以从 `source_outputs/` 重新生成结果表格和图。
 - `scripts/evaluate_stage1234.py`：读取 `source_outputs/`，重新生成标准化的结果 CSV。
 - `scripts/plot_joint_angle_curves.py`：读取 `source_outputs/` 中的预测结果 CSV，绘制 ground truth 与 prediction 的关节角度曲线。
+- `model_code/`：完整模型与训练/评估代码，包括 Stage 1、Stage 2、Stage 3 网络结构，Rot6D 工具，真实/混合 IMU 的 Stage1-Stage4 训练 pipeline，以及 Stage 4 角度评估代码。
 - `source_outputs/`：为了让本文件夹独立复现实验结果而复制进来的最小源输出文件，包括各 stage 指标和 Stage 4 预测曲线数据。
 - `results/stage_summary.csv`：Stage1-Stage4 的总体指标汇总。
 - `results/per_joint_metrics.csv`：Stage 3 每个 rotation joint 的 geodesic error，以及 Stage 4 每个角度的误差指标。
@@ -114,6 +123,26 @@ Project2_Submission/
 
 ## 训练脚本
 
+本提交包现在包含完整模型代码，位于 `model_code/`。其中：
+
+- `model_stage1.py`：Stage 1 TCN-BiGRU-Attention 模型。
+- `model_stage2.py`：Stage 2 Residual BiGRU-Attention 模型。
+- `model_stage3.py`：Stage 3 TCN-BiGRU + Rot6D head 模型。
+- `rotation_utils.py`：Rot6D 到 rotation matrix 的转换，以及 geodesic loss / error。
+- `run_mixed_real_virtual_s1s2_stage1234.py`：本 mixed real + virtual IMU 实验对应的完整 Stage1-Stage4 训练流程。
+- `run_s1s2_mocap_s3_frame_stage1234.py`：real-only baseline 的完整 Stage1-Stage4 训练流程。
+- `run_single_gait_cycle_stage1234.py`：共享 dataset、scaler、training loop、prediction、metrics 和 Stage 4 angle conversion 工具。
+
+需要注意：完整代码已经包含，但完整重新训练仍需要原始/处理后的数据文件。为了避免 GitHub 仓库过大，`Project2_Submission/` 默认不包含这些大体积数据。
+
+若要在本文件夹内完整训练，请按如下结构放置数据：
+
+```text
+Project2_Submission/data/
+|-- processed_s1s2_mocap_s3_frame_no_extra_gravity_removal/
+`-- pelvis_relative_virtual_imu_real_definition/
+```
+
 ### `train_real_only.py`
 
 功能：记录 real-IMU-only baseline 的训练设置与 Stage1-Stage4 接口。
@@ -130,6 +159,7 @@ Project2_Submission/
 ```bash
 python scripts/train_real_only.py --dry_run
 python scripts/train_real_only.py
+python scripts/train_real_only.py --run_training
 ```
 
 ### `train_mixed.py`
@@ -149,9 +179,10 @@ python scripts/train_real_only.py
 ```bash
 python scripts/train_mixed.py --dry_run
 python scripts/train_mixed.py
+python scripts/train_mixed.py --run_training
 ```
 
-注意：本提交包中的训练脚本使用顶部 `CONFIG` 字典和 package-relative path。由于该轻量提交包不包含原始大数据、checkpoint 或完整原始训练代码，因此不会在包内执行完整神经网络重新训练。
+注意：本提交包中的训练脚本使用顶部 `CONFIG` 字典和 package-relative path。`--run_training` 会调用 `model_code/` 中的完整训练代码；如果没有提供上面所列的数据目录，训练会因为缺少数据而停止。
 
 若要从已打包的 `source_outputs/` 重新生成结果表格和图：
 
@@ -270,13 +301,13 @@ python scripts/evaluate_stage1234.py
 
 ### Self-contained 范围
 
-该文件夹可以独立复现当前打包的数值结果和图表。它不能独立完成完整神经网络重新训练，因为原始 IMU / Mocap 数据、checkpoint 和完整原始训练模块没有包含在这个轻量 GitHub submission package 中。
+该文件夹可以独立复现当前打包的数值结果和图表。它也包含完整模型与训练代码；但若要完整重新训练，需要额外提供原始/处理后的 IMU 与 Mocap label 数据。checkpoint 不是复现已打包结果所必需的。
 
 ## 当前限制
 
 - `Project2_Submission/` 中不包含原始大体积数据。
 - 不包含模型 checkpoint，例如 `best_model.pt`，也不包含原始 `.npz` prediction arrays。
-- 仅凭该文件夹不能完成完整模型重新训练；只能从已包含的 JSON / CSV source outputs 复现结果表格和图。
+- 本提交包包含完整模型与训练代码，但不包含大体积原始/处理后数据。因此，如果不额外提供数据，只能从已包含的 JSON / CSV source outputs 复现结果表格和图；提供数据后可通过 `--run_training` 重新训练。
 - nRMSE 不可用，因为原始实验输出没有保存 normalization denominator。
 - 真实 IMU 到 Mocap 的精确 temporal lag 当前不可用。
 - 当前打包文件中没有记录单一全局 Python 版本和完整 package versions。
