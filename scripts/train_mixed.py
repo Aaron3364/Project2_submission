@@ -14,6 +14,7 @@ This wrapper has two modes:
 from __future__ import annotations
 
 import argparse
+import os
 import runpy
 import sys
 from pathlib import Path
@@ -41,7 +42,13 @@ def reproduce_packaged_results() -> None:
     runpy.run_path(str(plot_script), run_name="__main__")
 
 
-def run_full_training(cpu: bool = False, rebuild_cache: bool = False) -> None:
+def run_full_training(
+    cpu: bool = False,
+    rebuild_cache: bool = False,
+    max_epochs: int | None = None,
+    batch_size: int | None = None,
+    output_dir: str | None = None,
+) -> None:
     """Run the full mixed real + virtual Stage1-Stage4 training pipeline."""
     training_script = MODEL_CODE_DIR / "run_mixed_real_virtual_s1s2_stage1234.py"
     argv = [
@@ -51,7 +58,7 @@ def run_full_training(cpu: bool = False, rebuild_cache: bool = False) -> None:
         "--virtual_data_root",
         str(PROJECT2_ROOT / "data" / "pelvis_relative_virtual_imu_real_definition"),
         "--output_dir",
-        str(PROJECT2_ROOT / "training_outputs" / CONFIG["experiment_name"]),
+        str(PROJECT2_ROOT / output_dir) if output_dir else str(PROJECT2_ROOT / "training_outputs" / CONFIG["experiment_name"]),
         "--cache_dir",
         str(PROJECT2_ROOT / "training_outputs" / "_prepared_caches"),
         "--seq_len",
@@ -61,9 +68,9 @@ def run_full_training(cpu: bool = False, rebuild_cache: bool = False) -> None:
         "--stage1_label_set",
         CONFIG["stage1_label_set"],
         "--batch_size",
-        str(CONFIG["batch_size"]),
+        str(batch_size or CONFIG["batch_size"]),
         "--max_epochs",
-        str(CONFIG["max_epochs"]),
+        str(max_epochs or CONFIG["max_epochs"]),
         "--patience",
         str(CONFIG["patience"]),
         "--learning_rate",
@@ -82,6 +89,7 @@ def run_full_training(cpu: bool = False, rebuild_cache: bool = False) -> None:
 
     sys.path.insert(0, str(MODEL_CODE_DIR))
     sys.argv = argv
+    os.chdir(PROJECT2_ROOT)
     runpy.run_path(str(training_script), run_name="__main__")
 
 CONFIG: dict[str, Any] = {
@@ -100,7 +108,7 @@ CONFIG: dict[str, Any] = {
     "weight_decay": 1e-4,
     "gradient_clip_norm": 1.0,
     "dropout": 0.15,
-    "note": "Full model/training code is included in model_code/. Full retraining also requires the processed real/virtual IMU and Mocap-label datasets, which are not included because they are large.",
+    "note": "Full model/training code and compact processed training data/labels are included. Upstream raw IMU/Mocap files are not included.",
 }
 
 
@@ -109,6 +117,9 @@ def main() -> None:
     parser.add_argument("--dry_run", action="store_true", help="Print the packaged training configuration without running training.")
     parser.add_argument("--reproduce_results", action="store_true", help="Regenerate results/ CSVs and generated figures from source_outputs/.")
     parser.add_argument("--run_training", action="store_true", help="Run the full mixed Stage1-Stage4 training pipeline from model_code/. Requires processed data under Project2_Submission/data/.")
+    parser.add_argument("--max_epochs", type=int, default=None, help="Override max epochs when --run_training is used. Useful for smoke tests.")
+    parser.add_argument("--batch_size", type=int, default=None, help="Override batch size when --run_training is used.")
+    parser.add_argument("--output_dir", default=None, help="Package-relative output directory when --run_training is used.")
     parser.add_argument("--cpu", action="store_true", help="Force CPU when --run_training is used.")
     parser.add_argument("--rebuild_cache", action="store_true", help="Rebuild cached window datasets when --run_training is used.")
     args = parser.parse_args()
@@ -116,7 +127,13 @@ def main() -> None:
     if args.reproduce_results:
         reproduce_packaged_results()
     if args.run_training:
-        run_full_training(cpu=args.cpu, rebuild_cache=args.rebuild_cache)
+        run_full_training(
+            cpu=args.cpu,
+            rebuild_cache=args.rebuild_cache,
+            max_epochs=args.max_epochs,
+            batch_size=args.batch_size,
+            output_dir=args.output_dir,
+        )
     if args.dry_run or (not args.reproduce_results and not args.run_training):
         print("\nNo action was started. Use --reproduce_results for packaged outputs or --run_training for full training.")
 

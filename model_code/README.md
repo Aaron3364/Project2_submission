@@ -47,7 +47,11 @@ The code is complete, but raw/processed data are not included in this GitHub-ori
 ```text
 Project2_Submission/data/
 |-- processed_s1s2_mocap_s3_frame_no_extra_gravity_removal/
-`-- pelvis_relative_virtual_imu_real_definition/
+|-- pelvis_relative_virtual_imu_real_definition/
+|-- all_subject_pelvis_relative_coordinates/
+|-- all_subject_all_lower_joint_gt/
+|-- all_subject_lower_limb_rotation_6d/
+`-- Paretic_Info.csv
 ```
 
 Then run:

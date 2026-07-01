@@ -32,6 +32,8 @@ ENV/
 ~$*
 figures_generated_check/
 results_selfcheck/
+training_smoke/
+training_outputs/
 figures/generated_sagittal/
 figures/generated_frontal_xz/
 
@@ -75,6 +77,19 @@ figures/generated_frontal_xz/
 /real_results*/
 /relative_coordinate_visualization/
 /different_angles/
+
+# Project2 submission intentionally includes compact processed data and
+# packaged result/source-output tables for reproducibility.
+!data/
+!data/**
+!data/**/*.npz
+!results/
+!results/**
+!source_outputs/
+!source_outputs/**
+!outputs/
+!outputs/extracted_walk_imu/
+!outputs/extracted_walk_imu/**
 
 # Paper/build artifacts
 /writing/*.aux

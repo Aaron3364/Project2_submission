@@ -75,8 +75,13 @@ Project2_Submission/
 
 ### 输入数据
 
-- 真实 IMU 数据来源：`data/processed_s1s2_mocap_s3_frame_no_extra_gravity_removal`。
-- 虚拟 IMU 数据来源：`pelvis_relative_virtual_imu_real_definition`。
+- 真实 IMU 数据来源：`data/processed_s1s2_mocap_s3_frame_no_extra_gravity_removal`，当前提交包内已包含该目录。
+- 虚拟 IMU 数据来源：`data/pelvis_relative_virtual_imu_real_definition`，当前提交包内已包含该目录。
+- Stage 1 位置标签：`data/all_subject_pelvis_relative_coordinates`，当前提交包内已包含该目录。
+- Stage 2 joint position 标签：`data/all_subject_all_lower_joint_gt`，当前提交包内已包含该目录。
+- Stage 3 Rot6D 标签：`data/all_subject_lower_limb_rotation_6d`，当前提交包内已包含该目录。
+- 患侧/健康侧信息：`data/Paretic_Info.csv`，当前提交包内已包含该文件。
+- 真实 IMU 对齐源 CSV：`outputs/extracted_walk_imu/S1_S2_filtered_peak200_w2peak20_aligned_rotation6d`，当前提交包内只包含训练所需的 aligned source CSV，用于恢复真实 IMU 样本对应的 Mocap frame index。
 - 使用的数据类型：real IMU + virtual IMU。
 - IMU 传感器设置：2 个 shank IMU，其中 S1 = left shank，S2 = right shank。
 - 每帧基础 IMU 特征：`2 x (3D acceleration + 3x3 orientation matrix) = 24D`。
@@ -115,11 +120,24 @@ Project2_Submission/
 - Train：real train windows + all virtual windows。
 - Validation：仅使用 real validation windows。
 - Test：仅使用 real test windows。
-- Real train windows：1201。
-- Real validation windows：255。
-- Real test windows：267。
-- Virtual train windows：4101。
-- Total train windows：5302。
+- 原始打包结果对应的 real train windows：1201。
+- 原始打包结果对应的 real validation windows：255。
+- 原始打包结果对应的 real test windows：267。
+- 原始打包结果对应的 virtual train windows：4101。
+- 原始打包结果对应的 total train windows：5302。
+- 补齐 Stage1/Stage2/Stage3 标签和 aligned source CSV 后，重新运行 `--run_training` 时可用 real windows 增加到 1811，1 epoch smoke test 中 train / validation / test windows 为 5363 / 267 / 282。
+
+### 当前提交包内的数据规模
+
+- `data/processed_s1s2_mocap_s3_frame_no_extra_gravity_removal/`：113 个文件，约 10.61 MB。
+- `data/pelvis_relative_virtual_imu_real_definition/`：292 个文件，约 42.61 MB。
+- `data/all_subject_pelvis_relative_coordinates/`：148 个文件，约 14.08 MB。
+- `data/all_subject_all_lower_joint_gt/`：149 个文件，约 27.23 MB。
+- `data/all_subject_lower_limb_rotation_6d/`：146 个文件，约 65.60 MB。
+- `data/Paretic_Info.csv`：患侧/健康侧标记文件。
+- `outputs/extracted_walk_imu/S1_S2_filtered_peak200_w2peak20_aligned_rotation6d/`：69 个 aligned source CSV，约 25.84 MB，用于真实 IMU 与 Mocap label 的 frame index 对齐。
+- 这些目录是运行 `--run_training` 所需的处理后 compact 数据和标签。更上游的原始 IMU / Mocap 大文件没有包含在本提交包内。
+- 标签完整性检查见 `data_split/label_completeness_report.txt`。
 
 ## 训练脚本
 
@@ -140,8 +158,17 @@ Project2_Submission/
 ```text
 Project2_Submission/data/
 |-- processed_s1s2_mocap_s3_frame_no_extra_gravity_removal/
-`-- pelvis_relative_virtual_imu_real_definition/
+|-- pelvis_relative_virtual_imu_real_definition/
+|-- all_subject_pelvis_relative_coordinates/
+|-- all_subject_all_lower_joint_gt/
+|-- all_subject_lower_limb_rotation_6d/
+`-- Paretic_Info.csv
+
+Project2_Submission/outputs/
+`-- extracted_walk_imu/S1_S2_filtered_peak200_w2peak20_aligned_rotation6d/
 ```
+
+当前提交包已经包含上述数据目录和标签文件，因此可以直接进行 smoke training 或完整训练。
 
 ### `train_real_only.py`
 
@@ -183,6 +210,21 @@ python scripts/train_mixed.py --run_training
 ```
 
 注意：本提交包中的训练脚本使用顶部 `CONFIG` 字典和 package-relative path。`--run_training` 会调用 `model_code/` 中的完整训练代码；如果没有提供上面所列的数据目录，训练会因为缺少数据而停止。
+
+快速 smoke test 可以只跑 1 个 epoch：
+
+```bash
+python scripts/train_mixed.py --run_training --max_epochs 1 --batch_size 96 --output_dir training_smoke/mixed_wrapper_smoke --cpu
+```
+
+在当前 Windows / Anaconda 环境中，PyTorch 与 NumPy 可能触发 Intel OpenMP 重复加载错误。如果出现 `OMP: Error #15`，可临时设置：
+
+```powershell
+$env:KMP_DUPLICATE_LIB_OK="TRUE"
+python scripts/train_mixed.py --run_training --max_epochs 1 --batch_size 96 --output_dir training_smoke/mixed_wrapper_smoke --cpu
+```
+
+该设置适合用于 smoke test；正式训练时更推荐整理环境中的 OpenMP / MKL 依赖，避免重复加载。
 
 若要从已打包的 `source_outputs/` 重新生成结果表格和图：
 

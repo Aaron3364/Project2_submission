@@ -222,21 +222,32 @@ def load_label_arrays(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     base = Path("Yan_Stroke Experiment Data") / subject / "patient_kinematics"
     base_alt = Path("Yan_Stroke Experiment Data") / subject / "Patient Kinematics"
-    pos_candidates = [
-        Path("all_subject_pelvis_relative_coordinates") / subject / condition / f"{trial}_pelvis_relative_coordinates.csv",
-        base / "pelvis_relative_coordinates" / condition / f"{trial}_pelvis_relative_coordinates.csv",
-        base_alt / "pelvis_relative_coordinates" / condition / f"{trial}_pelvis_relative_coordinates.csv",
-    ]
-    lower_candidates = [
-        Path("all_subject_all_lower_joint_gt") / subject / condition / f"{trial}_all_lower_joint_gt.csv",
-        base / "all_lower_joint_gt" / condition / f"{trial}_all_lower_joint_gt.csv",
-        base_alt / "all_lower_joint_gt" / condition / f"{trial}_all_lower_joint_gt.csv",
-    ]
-    rot_candidates = [
-        Path("all_subject_lower_limb_rotation_6d") / subject / condition / f"{trial}_lower_limb_rotation_6d.csv",
-        base / "all_lower_limb_rotation_6d" / condition / f"{trial}_lower_limb_rotation_6d.csv",
-        base_alt / "all_lower_limb_rotation_6d" / condition / f"{trial}_lower_limb_rotation_6d.csv",
-    ]
+    trial_condition = "with_cane" if trial[6:8] == "01" else "without_cane" if trial[6:8] == "02" else condition
+    conditions = [condition]
+    if trial_condition not in conditions:
+        conditions.append(trial_condition)
+    pos_candidates: list[Path] = []
+    lower_candidates: list[Path] = []
+    rot_candidates: list[Path] = []
+    for cond in conditions:
+        pos_candidates.extend([
+            Path("data") / "all_subject_pelvis_relative_coordinates" / subject / cond / f"{trial}_pelvis_relative_coordinates.csv",
+            Path("all_subject_pelvis_relative_coordinates") / subject / cond / f"{trial}_pelvis_relative_coordinates.csv",
+            base / "pelvis_relative_coordinates" / cond / f"{trial}_pelvis_relative_coordinates.csv",
+            base_alt / "pelvis_relative_coordinates" / cond / f"{trial}_pelvis_relative_coordinates.csv",
+        ])
+        lower_candidates.extend([
+            Path("data") / "all_subject_all_lower_joint_gt" / subject / cond / f"{trial}_all_lower_joint_gt.csv",
+            Path("all_subject_all_lower_joint_gt") / subject / cond / f"{trial}_all_lower_joint_gt.csv",
+            base / "all_lower_joint_gt" / cond / f"{trial}_all_lower_joint_gt.csv",
+            base_alt / "all_lower_joint_gt" / cond / f"{trial}_all_lower_joint_gt.csv",
+        ])
+        rot_candidates.extend([
+            Path("data") / "all_subject_lower_limb_rotation_6d" / subject / cond / f"{trial}_lower_limb_rotation_6d.csv",
+            Path("all_subject_lower_limb_rotation_6d") / subject / cond / f"{trial}_lower_limb_rotation_6d.csv",
+            base / "all_lower_limb_rotation_6d" / cond / f"{trial}_lower_limb_rotation_6d.csv",
+            base_alt / "all_lower_limb_rotation_6d" / cond / f"{trial}_lower_limb_rotation_6d.csv",
+        ])
     pos_path = next((p for p in pos_candidates if p.exists()), None)
     lower_path = next((p for p in lower_candidates if p.exists()), None)
     rot_path = next((p for p in rot_candidates if p.exists()), None)
