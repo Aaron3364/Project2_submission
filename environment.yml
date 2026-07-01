@@ -1,0 +1,23 @@
+name: imu-gait-reconstruction
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - numpy=2.2
+  - pandas=2.3
+  - scikit-learn=1.7
+  - scipy=1.15
+  - matplotlib=3.10
+  - pyyaml=6.0
+  - pillow=12.1
+  - tensorboard=2.20
+  - tqdm
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu121
+      - torch==2.5.1+cu121
+      - torchvision==0.20.1+cu121
+      - torchaudio==2.5.1+cu121

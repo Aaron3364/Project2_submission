@@ -1,0 +1,90 @@
+# Python cache / local runtime files
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE / editor metadata
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Codex / local agent metadata
+.codex/
+.agents/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+~$*
+figures_generated_check/
+results_selfcheck/
+figures/generated_sagittal/
+figures/generated_frontal_xz/
+
+# Model checkpoints and raw prediction arrays
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.npy
+*.npz
+
+# Archives and compressed raw exports
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+
+# Root-level raw/processed data directories
+/data/
+/outputs/
+/split/
+/Yan_Stroke Experiment Data/
+/all_subject_all_lower_joint_gt/
+/all_subject_lower_limb_rotation_6d/
+/all_subject_pelvis_relative_coordinates/
+/derived_all_lower_joint_gt_for_pelvis_gravity_aligned/
+/pelvis_relative_virtual_imu/
+/pelvis_relative_virtual_imu_orientation/
+/pelvis_relative_virtual_imu_real_definition/
+/pelvis_virtual_imu_from_mocap/
+/pelvis_virtual_imu_from_mocap_gravity_aligned/
+/pelvis_virtual_imu_from_mocap_gravity_aligned_gyro_orientation/
+/pelvis_virtual_imu_from_mocap_test/
+/toe_absolute_z/
+
+# Root-level experiment outputs
+/results/
+/real_results/
+/real_results*/
+/relative_coordinate_visualization/
+/different_angles/
+
+# Paper/build artifacts
+/writing/*.aux
+/writing/*.bbl
+/writing/*.blg
+/writing/*.fdb_latexmk
+/writing/*.fls
+/writing/*.out
+/writing/*.synctex.gz
+
+# Keep the curated GitHub submission package trackable.
+!Project2_Submission/
+!Project2_Submission/**

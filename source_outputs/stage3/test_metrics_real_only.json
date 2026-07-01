@@ -1,0 +1,14 @@
+{
+  "rot6d_rmse": 0.03225259110331535,
+  "rot6d_mae": 0.020652009174227715,
+  "geodesic_error_deg": 3.378098726272583,
+  "per_joint_geodesic_error_deg": {
+    "left_hip": 2.773298740386963,
+    "left_knee": 3.552046298980713,
+    "left_ankle": 3.9005894660949707,
+    "right_hip": 2.7818076610565186,
+    "right_knee": 3.3123953342437744,
+    "right_ankle": 3.948453187942505
+  },
+  "test_real_windows": 267
+}

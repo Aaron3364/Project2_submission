@@ -1,0 +1,26 @@
+{
+  "method": "continuous trial-level reconstruction from test sliding windows with center-weighted overlap fusion",
+  "source_stage3_predictions": "real_results\\mixed_real_no_extra_gravity_plus_virtual_realdef_2shank_domain_aware_stage1_knee_ankle_w120_tuned_lr3e4_ep240\\stage3\\stage3_predictions.npz",
+  "weighting": {
+    "window": "Hann",
+    "floor": 0.08,
+    "absolute_frame": "cycle_id + local_frame"
+  },
+  "num_test_trials": 65,
+  "num_fused_frames": 23080,
+  "overall": {
+    "rmse_deg": 3.34141745851546,
+    "mae_deg": 2.4105681620036976,
+    "pcc": 0.9968582197819598,
+    "r2": 0.9935660771820529,
+    "n": 138480
+  },
+  "angle_names": [
+    "left_hip_sagittal_angle_deg",
+    "left_knee_sagittal_angle_deg",
+    "left_ankle_sagittal_angle_deg",
+    "right_hip_sagittal_angle_deg",
+    "right_knee_sagittal_angle_deg",
+    "right_ankle_sagittal_angle_deg"
+  ]
+}
