@@ -48,6 +48,13 @@ def run_full_training(
     max_epochs: int | None = None,
     batch_size: int | None = None,
     output_dir: str | None = None,
+    real_split_unit: str | None = None,
+    virtual_split_unit: str | None = None,
+    test_real_subject: str | None = None,
+    exclude_real_subjects: str | None = None,
+    exclude_virtual_subjects: str | None = None,
+    virtual_train_only: bool = False,
+    exclude_test_subject_virtual: bool = False,
 ) -> None:
     """Run the full mixed real + virtual Stage1-Stage4 training pipeline."""
     training_script = MODEL_CODE_DIR / "run_mixed_real_virtual_s1s2_stage1234.py"
@@ -67,6 +74,10 @@ def run_full_training(
         str(CONFIG["stride"]),
         "--stage1_label_set",
         CONFIG["stage1_label_set"],
+        "--real_split_unit",
+        real_split_unit or CONFIG["real_split_unit"],
+        "--virtual_split_unit",
+        virtual_split_unit or CONFIG["virtual_split_unit"],
         "--batch_size",
         str(batch_size or CONFIG["batch_size"]),
         "--max_epochs",
@@ -82,6 +93,16 @@ def run_full_training(
         "--dropout",
         str(CONFIG["dropout"]),
     ]
+    if test_real_subject:
+        argv.extend(["--test_real_subject", test_real_subject])
+    if exclude_real_subjects:
+        argv.extend(["--exclude_real_subjects", exclude_real_subjects])
+    if exclude_virtual_subjects:
+        argv.extend(["--exclude_virtual_subjects", exclude_virtual_subjects])
+    if virtual_train_only:
+        argv.append("--virtual_train_only")
+    if exclude_test_subject_virtual:
+        argv.append("--exclude_test_subject_virtual")
     if cpu:
         argv.append("--cpu")
     if rebuild_cache:
@@ -93,12 +114,14 @@ def run_full_training(
     runpy.run_path(str(training_script), run_name="__main__")
 
 CONFIG: dict[str, Any] = {
-    "experiment_name": "mixed_real_no_extra_gravity_plus_virtual_realdef_2shank_domain_aware_stage1_knee_ankle_w120_tuned_lr3e4_ep240",
+    "experiment_name": "mixed_real_no_extra_gravity_plus_virtual_realdef_2shank_domain_aware_stage1_knee_ankle_w120_trialsplit_lr3e4_ep240",
     "training_mode": "mixed real IMU + virtual IMU",
     "expected_real_data_root": "data/processed_s1s2_mocap_s3_frame_no_extra_gravity_removal",
     "expected_virtual_data_root": "data/pelvis_relative_virtual_imu_real_definition",
     "stage1_label_set": "knee_ankle",
     "domain_aware": True,
+    "real_split_unit": "trial",
+    "virtual_split_unit": "trial",
     "window_length": 120,
     "stride": 20,
     "learning_rate": 3e-4,
@@ -120,6 +143,13 @@ def main() -> None:
     parser.add_argument("--max_epochs", type=int, default=None, help="Override max epochs when --run_training is used. Useful for smoke tests.")
     parser.add_argument("--batch_size", type=int, default=None, help="Override batch size when --run_training is used.")
     parser.add_argument("--output_dir", default=None, help="Package-relative output directory when --run_training is used.")
+    parser.add_argument("--real_split_unit", choices=["window", "trial"], default=None, help="Override real IMU split unit when --run_training is used. Default is trial.")
+    parser.add_argument("--virtual_split_unit", choices=["window", "trial"], default=None, help="Override virtual IMU split unit when --run_training is used. Default is trial.")
+    parser.add_argument("--test_real_subject", default=None, help="Hold out one real IMU subject as the only test subject.")
+    parser.add_argument("--exclude_real_subjects", default=None, help="Comma-separated real subjects to remove before splitting.")
+    parser.add_argument("--exclude_virtual_subjects", default=None, help="Comma-separated virtual subjects to remove.")
+    parser.add_argument("--exclude_test_subject_virtual", action="store_true", help="Remove the held-out real subject from virtual training.")
+    parser.add_argument("--virtual_train_only", action="store_true", help="Force all remaining virtual IMU windows into training only.")
     parser.add_argument("--cpu", action="store_true", help="Force CPU when --run_training is used.")
     parser.add_argument("--rebuild_cache", action="store_true", help="Rebuild cached window datasets when --run_training is used.")
     args = parser.parse_args()
@@ -133,6 +163,13 @@ def main() -> None:
             max_epochs=args.max_epochs,
             batch_size=args.batch_size,
             output_dir=args.output_dir,
+            real_split_unit=args.real_split_unit,
+            virtual_split_unit=args.virtual_split_unit,
+            test_real_subject=args.test_real_subject,
+            exclude_real_subjects=args.exclude_real_subjects,
+            exclude_virtual_subjects=args.exclude_virtual_subjects,
+            virtual_train_only=args.virtual_train_only,
+            exclude_test_subject_virtual=args.exclude_test_subject_virtual,
         )
     if args.dry_run or (not args.reproduce_results and not args.run_training):
         print("\nNo action was started. Use --reproduce_results for packaged outputs or --run_training for full training.")

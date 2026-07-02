@@ -1,0 +1,83 @@
+{
+  "experiment_name": "mixed_real_virtual_trialsplit_testP4_noP11_virtualTrainOnly_lr3e4_ep240_finetuneP4_ratio1_withP4virtual",
+  "purpose": "Strict P4 real-IMU holdout base training followed by P4-specific fine-tuning with P4 real and P4 virtual IMU data.",
+  "data_types": [
+    "real IMU",
+    "virtual IMU"
+  ],
+  "real_data_root": "data/processed_s1s2_mocap_s3_frame_no_extra_gravity_removal",
+  "virtual_data_root": "data/pelvis_relative_virtual_imu_real_definition",
+  "virtual_imu_real_definition": true,
+  "extra_gravity_removal": false,
+  "imu_setup": "2 shank IMUs: S1=left shank, S2=right shank",
+  "imu_feature": "2 * (3 acc + 3x3 orientation matrix) = 24 dimensions",
+  "stage1_label_set": "knee_ankle",
+  "stage1_target": "left/right knee and left/right ankle positions, 4*3 dimensions",
+  "stage2_target": "8 lower-limb pelvis-relative joint positions, 8*3 dimensions",
+  "stage3_target": "6 lower-limb rotations in 6D representation, 6*6 dimensions",
+  "domain_aware": true,
+  "window_length": 120,
+  "stride": 20,
+  "base_training": {
+    "test_real_subject": "P4",
+    "excluded_real_subjects": [
+      "P11"
+    ],
+    "excluded_virtual_subjects": [
+      "P11",
+      "P4"
+    ],
+    "virtual_split_policy": "virtual_train_only",
+    "split_unit": "trial",
+    "learning_rate": 0.0003,
+    "max_epochs": 240,
+    "batch_size": 96,
+    "patience": 35
+  },
+  "fine_tuning": {
+    "subject_id": "P4",
+    "finetune_ratio": 1.0,
+    "real_trial_split": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    },
+    "include_subject_virtual_in_finetune_train": true,
+    "learning_rate": 0.0001,
+    "max_epochs": 80,
+    "batch_size": 32,
+    "patience": 15
+  },
+  "known_reference_outputs": {
+    "base_experiment": "real_results/mixed_real_virtual_trialsplit_testP4_noP11_virtualTrainOnly_lr3e4_ep240",
+    "finetune_experiment": "real_results/mixed_real_virtual_trialsplit_testP4_noP11_virtualTrainOnly_lr3e4_ep240_finetuneP4_ratio1_withP4virtual",
+    "fine_tune_real_windows": {
+      "train": 231,
+      "validation": 29,
+      "test": 62
+    },
+    "p4_virtual_finetune_train_windows": 418,
+    "continuous_stage4": {
+      "overall_rmse_deg": 1.6256,
+      "overall_mae_deg": 1.2512,
+      "pcc": 0.9989,
+      "test_trials": 2,
+      "fused_frames": 1440
+    },
+    "healthy_paretic_side_rmse_deg": {
+      "healthy": 1.8022,
+      "paretic": 1.4274
+    },
+    "joint_rmse_deg": {
+      "hip": 1.378,
+      "knee": 1.8006,
+      "ankle": 1.6694
+    }
+  },
+  "reproduction_entry": "scripts/run_p4_holdout_finetune.py",
+  "notes": [
+    "The base model must be trained before fine-tuning unless an equivalent pretrained base output directory is provided.",
+    "Large checkpoints and generated training outputs are intentionally written under training_outputs/ and are not meant to be committed.",
+    "The package-local script uses pathlib paths and does not require machine-specific absolute paths."
+  ]
+}

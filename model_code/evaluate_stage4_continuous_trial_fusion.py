@@ -60,6 +60,7 @@ def center_weights(seq_len: int, floor: float = 0.08) -> np.ndarray:
 def fuse_trial_windows(
     pred_angles: np.ndarray,
     gt_angles: np.ndarray,
+    domains: np.ndarray,
     subject_ids: np.ndarray,
     trial_ids: np.ndarray,
     cycle_ids: np.ndarray,
@@ -72,9 +73,13 @@ def fuse_trial_windows(
     reports = []
 
     test_indices = np.where(splits.astype(str) == "test")[0]
-    groups = sorted({(str(subject_ids[i]), str(trial_ids[i])) for i in test_indices})
-    for subject, trial in groups:
-        idx = [i for i in test_indices if str(subject_ids[i]) == subject and str(trial_ids[i]) == trial]
+    groups = sorted({(str(domains[i]), str(subject_ids[i]), str(trial_ids[i])) for i in test_indices})
+    for domain, subject, trial in groups:
+        idx = [
+            i
+            for i in test_indices
+            if str(domains[i]) == domain and str(subject_ids[i]) == subject and str(trial_ids[i]) == trial
+        ]
         pred_sum: dict[int, np.ndarray] = {}
         gt_sum: dict[int, np.ndarray] = {}
         weight_sum: dict[int, float] = {}
@@ -99,6 +104,7 @@ def fuse_trial_windows(
             pred = pred_sum[frame] / weight_sum[frame]
             gt = gt_sum[frame] / weight_sum[frame]
             row: dict[str, Any] = {
+                "domain": domain,
                 "subject_id": subject,
                 "trial_id": trial,
                 "frame": int(frame),
@@ -121,6 +127,7 @@ def fuse_trial_windows(
                 {
                     "subject_id": subject,
                     "trial_id": trial,
+                    "domain": domain,
                     "num_windows": int(len(idx)),
                     "num_frames": int(len(trial_df)),
                     **m,
@@ -176,6 +183,7 @@ def main() -> None:
         subject_ids = z["subject_id"].astype(str)
         trial_ids = z["trial_id"].astype(str)
         cycle_ids = z["cycle_id"].astype(int)
+        domains = z["domain"].astype(str) if "domain" in z.files else np.full((len(subject_ids),), "unknown", dtype=object)
     else:
         stage4_csv = result_dir / "stage4" / "stage4_angle_predictions.csv"
         if "sample_id" not in z.files or not stage4_csv.exists():
@@ -196,6 +204,7 @@ def main() -> None:
         subject_ids = csv_meta["subject_id"].astype(str).to_numpy()
         trial_ids = csv_meta["trial_id"].astype(str).to_numpy()
         cycle_ids = csv_meta["cycle_id"].astype(int).to_numpy()
+        domains = np.full((len(selected),), "unknown", dtype=object)
 
     pred_angles = rot6d_to_angles(pred_rot6d, ROTATION_NAMES)
     gt_angles = rot6d_to_angles(gt_rot6d, ROTATION_NAMES)
@@ -203,6 +212,7 @@ def main() -> None:
     fused, trial_report = fuse_trial_windows(
         pred_angles,
         gt_angles,
+        domains,
         subject_ids,
         trial_ids,
         cycle_ids,
@@ -221,11 +231,17 @@ def main() -> None:
     pd.DataFrame(per_angle).to_csv(out_dir / "per_angle_metrics.csv", index=False)
 
     plot_rows = []
-    for (subject, trial), frame in fused.groupby(["subject_id", "trial_id"], sort=True):
+    group_cols = ["domain", "subject_id", "trial_id"] if "domain" in fused.columns else ["subject_id", "trial_id"]
+    for key, frame in fused.groupby(group_cols, sort=True):
+        if len(group_cols) == 3:
+            domain, subject, trial = key
+        else:
+            subject, trial = key
+            domain = "unknown"
         frame = frame.sort_values("frame")
-        path = plot_dir / f"{safe_name(str(subject))}_{safe_name(str(trial))}.png"
-        plot_trial(frame, path, f"{subject} {trial} Stage4 continuous weighted fusion")
-        plot_rows.append({"subject_id": subject, "trial_id": trial, "plot_path": str(path), "num_frames": int(len(frame))})
+        path = plot_dir / f"{safe_name(str(domain))}_{safe_name(str(subject))}_{safe_name(str(trial))}.png"
+        plot_trial(frame, path, f"{domain} {subject} {trial} Stage4 continuous weighted fusion")
+        plot_rows.append({"domain": domain, "subject_id": subject, "trial_id": trial, "plot_path": str(path), "num_frames": int(len(frame))})
     pd.DataFrame(plot_rows).to_csv(out_dir / "plot_index.csv", index=False)
 
     payload = {

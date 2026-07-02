@@ -14,8 +14,9 @@ Domain-aware input:
     real    = [1, 0]
     virtual = [0, 1]
 
-Training uses mixed real-train + all virtual windows. Validation and test use
-real IMU only.
+Training/validation/test can all use mixed real + virtual windows.  When
+``--real_split_unit trial --virtual_split_unit trial`` is used, both domains are
+first split by whole trials and only then converted into sliding windows.
 """
 
 from __future__ import annotations
@@ -40,6 +41,8 @@ from run_s1s2_mocap_s3_frame_stage1234 import (
     load_cache as load_real_cache,
     save_cache as save_real_cache,
     build_window_dataset as build_real_window_dataset,
+    patient_internal_trial_split,
+    patient_internal_window_split,
     stage1_names_for_set,
     train_model_seq,
 )
@@ -166,7 +169,7 @@ def build_virtual_trial(path: Path, stage1_label_set: str = "shank_foot") -> tup
     return x, y1, y2, y3, angles, meta
 
 
-def build_virtual_windows(root: Path, seq_len: int, stride: int, stage1_label_set: str = "shank_foot") -> tuple[dict[str, Any], pd.DataFrame, pd.DataFrame]:
+def build_virtual_windows(root: Path, seq_len: int, stride: int, seed: int, split_unit: str, stage1_label_set: str = "shank_foot") -> tuple[dict[str, Any], pd.DataFrame, pd.DataFrame]:
     xs, y1s, y2s, y3s, angles = [], [], [], [], []
     rows = []
     skipped = []
@@ -186,16 +189,24 @@ def build_virtual_windows(root: Path, seq_len: int, stride: int, stage1_label_se
             y2s.append(y2[start:end])
             y3s.append(y3[start:end])
             angles.append(ang[start:end])
-            rows.append({**meta, "sample_id": sample_id, "window_start": start, "window_end": end, "split": "train", "domain": "virtual"})
+            rows.append({**meta, "sample_id": sample_id, "window_start": start, "window_end": end, "domain": "virtual"})
     if not xs:
         raise RuntimeError("No virtual windows built")
-    index = pd.DataFrame(rows)
+    raw_index = pd.DataFrame(rows)
+    if split_unit == "window":
+        index = patient_internal_window_split(raw_index, seed)
+    elif split_unit == "trial":
+        index = patient_internal_trial_split(raw_index, seed)
+    else:
+        raise ValueError(f"Unsupported virtual split_unit={split_unit!r}; expected 'window' or 'trial'.")
+    index["domain"] = "virtual"
+    order = [rows.index(next(r for r in rows if r["sample_id"] == sid)) for sid in index["sample_id"]]
     data = {
-        "x": np.stack(xs).astype(np.float32),
-        "y1": np.stack(y1s).astype(np.float32),
-        "y2": np.stack(y2s).astype(np.float32),
-        "y3": np.stack(y3s).astype(np.float32),
-        "angles": np.stack(angles).astype(np.float32),
+        "x": np.stack([xs[i] for i in order]).astype(np.float32),
+        "y1": np.stack([y1s[i] for i in order]).astype(np.float32),
+        "y2": np.stack([y2s[i] for i in order]).astype(np.float32),
+        "y3": np.stack([y3s[i] for i in order]).astype(np.float32),
+        "angles": np.stack([angles[i] for i in order]).astype(np.float32),
         "sample_id": index["sample_id"].astype(str).to_numpy(),
         "subject_id": index["subject_id"].astype(str).to_numpy(),
         "condition": index["condition"].astype(str).to_numpy(),
@@ -206,10 +217,9 @@ def build_virtual_windows(root: Path, seq_len: int, stride: int, stage1_label_se
     return data, index, pd.DataFrame(skipped)
 
 
-def build_virtual_real_definition_windows(root: Path, seq_len: int, stride: int, seed: int, stage1_label_set: str = "shank_foot") -> tuple[dict[str, Any], pd.DataFrame, pd.DataFrame]:
-    data, index, skipped = build_real_window_dataset(root, seq_len, stride, seed, "window", stage1_label_set)
+def build_virtual_real_definition_windows(root: Path, seq_len: int, stride: int, seed: int, split_unit: str, stage1_label_set: str = "shank_foot") -> tuple[dict[str, Any], pd.DataFrame, pd.DataFrame]:
+    data, index, skipped = build_real_window_dataset(root, seq_len, stride, seed, split_unit, stage1_label_set)
     index = index.copy()
-    index["split"] = "train"
     index["domain"] = "virtual"
     prefixed_ids = np.asarray([f"virtual_{sample_id}" for sample_id in data["sample_id"].astype(str)])
     data = dict(data)
@@ -218,11 +228,11 @@ def build_virtual_real_definition_windows(root: Path, seq_len: int, stride: int,
     return data, index, skipped
 
 
-def build_virtual_windows_auto(root: Path, seq_len: int, stride: int, seed: int, stage1_label_set: str = "shank_foot") -> tuple[dict[str, Any], pd.DataFrame, pd.DataFrame, str]:
+def build_virtual_windows_auto(root: Path, seq_len: int, stride: int, seed: int, split_unit: str, stage1_label_set: str = "shank_foot") -> tuple[dict[str, Any], pd.DataFrame, pd.DataFrame, str]:
     if (root / "all_samples.txt").exists():
-        data, index, skipped = build_virtual_real_definition_windows(root, seq_len, stride, seed, stage1_label_set)
+        data, index, skipped = build_virtual_real_definition_windows(root, seq_len, stride, seed, split_unit, stage1_label_set)
         return data, index, skipped, "real_definition_npz"
-    data, index, skipped = build_virtual_windows(root, seq_len, stride, stage1_label_set)
+    data, index, skipped = build_virtual_windows(root, seq_len, stride, seed, split_unit, stage1_label_set)
     return data, index, skipped, "legacy_pelvis_relative_csv"
 
 
@@ -287,6 +297,18 @@ def subset_window_data(data: dict[str, Any], mask: np.ndarray) -> dict[str, Any]
     return {key: value[mask] for key, value in data.items()}
 
 
+def filter_subjects_from_domain(
+    data: dict[str, Any],
+    index: pd.DataFrame,
+    excluded_subjects: list[str],
+) -> tuple[dict[str, Any], pd.DataFrame]:
+    if not excluded_subjects:
+        return data, index
+    subjects = index["subject_id"].astype(str)
+    keep = ~subjects.isin(excluded_subjects).to_numpy()
+    return subset_window_data(data, keep), index.loc[keep].reset_index(drop=True)
+
+
 def assign_real_holdout_subject_split(
     index: pd.DataFrame,
     test_subject: str,
@@ -342,24 +364,26 @@ def run(args: argparse.Namespace) -> None:
     cache_dir.mkdir(parents=True, exist_ok=True)
     stage1_names = stage1_names_for_set(args.stage1_label_set)
 
-    real_cache = cache_dir / f"s1s2_mocap_s3_frame_{args.stage1_label_set}_w{args.seq_len}_s{args.stride}_seed{args.seed}_windowsplit.npz"
+    real_cache = cache_dir / f"s1s2_mocap_s3_frame_{args.stage1_label_set}_w{args.seq_len}_s{args.stride}_seed{args.seed}_{args.real_split_unit}split.npz"
     if args.rebuild_cache or not real_cache.exists():
-        real_data, real_index, real_skipped = build_real_window_dataset(Path(args.real_data_root), args.seq_len, args.stride, args.seed, "window", args.stage1_label_set)
+        real_data, real_index, real_skipped = build_real_window_dataset(Path(args.real_data_root), args.seq_len, args.stride, args.seed, args.real_split_unit, args.stage1_label_set)
         save_real_cache(real_cache, real_data, real_index, real_skipped)
     else:
         real_data, real_index, real_skipped = load_real_cache(real_cache)
 
     virtual_root = Path(args.virtual_data_root)
     virtual_cache_kind = "realdef" if (virtual_root / "all_samples.txt").exists() else "legacy"
-    virtual_cache = cache_dir / f"virtual_{virtual_cache_kind}_2shank_{args.stage1_label_set}_w{args.seq_len}_s{args.stride}_seed{args.seed}.npz"
+    virtual_cache = cache_dir / f"virtual_{virtual_cache_kind}_2shank_{args.stage1_label_set}_w{args.seq_len}_s{args.stride}_seed{args.seed}_{args.virtual_split_unit}split.npz"
     if args.rebuild_cache or not virtual_cache.exists():
-        virtual_data, virtual_index, virtual_skipped, virtual_format = build_virtual_windows_auto(virtual_root, args.seq_len, args.stride, args.seed, args.stage1_label_set)
+        virtual_data, virtual_index, virtual_skipped, virtual_format = build_virtual_windows_auto(virtual_root, args.seq_len, args.stride, args.seed, args.virtual_split_unit, args.stage1_label_set)
         save_virtual_cache(virtual_cache, virtual_data, virtual_index, virtual_skipped)
     else:
         virtual_data, virtual_index, virtual_skipped = load_virtual_cache(virtual_cache)
         virtual_format = "real_definition_npz" if virtual_cache_kind == "realdef" else "legacy_pelvis_relative_csv"
 
     test_real_subject = args.test_real_subject.strip() if args.test_real_subject else ""
+    excluded_real_subjects = parse_subject_list(args.exclude_real_subjects)
+    real_data, real_index = filter_subjects_from_domain(real_data, real_index, excluded_real_subjects)
     excluded_virtual_subjects = parse_subject_list(args.exclude_virtual_subjects)
     if test_real_subject:
         real_index = assign_real_holdout_subject_split(
@@ -371,11 +395,13 @@ def run(args: argparse.Namespace) -> None:
         if args.exclude_test_subject_virtual and test_real_subject not in excluded_virtual_subjects:
             excluded_virtual_subjects.append(test_real_subject)
 
+    if args.virtual_train_only:
+        virtual_index = virtual_index.copy()
+        virtual_index["split"] = "train"
+        virtual_index["domain"] = "virtual"
+
     if excluded_virtual_subjects:
-        virtual_subjects = virtual_index["subject_id"].astype(str)
-        keep_virtual = ~virtual_subjects.isin(excluded_virtual_subjects).to_numpy()
-        virtual_data = subset_window_data(virtual_data, keep_virtual)
-        virtual_index = virtual_index.loc[keep_virtual].reset_index(drop=True)
+        virtual_data, virtual_index = filter_subjects_from_domain(virtual_data, virtual_index, excluded_virtual_subjects)
         virtual_index["split"] = "train"
         virtual_index["domain"] = "virtual"
 
@@ -391,52 +417,82 @@ def run(args: argparse.Namespace) -> None:
     n_real = len(real_data["sample_id"])
     n_virtual = len(virtual_data["sample_id"])
     real_split = real_index["split"].to_numpy()
-    train_idx = np.concatenate([np.where(real_split == "train")[0], n_real + np.arange(n_virtual)])
-    valid_idx = np.where(real_split == "valid")[0]
-    test_idx = np.where(real_split == "test")[0]
-    assert np.all(meta["domain"][valid_idx] == "real")
-    assert np.all(meta["domain"][test_idx] == "real")
+    virtual_split = virtual_index["split"].to_numpy()
+    train_idx = np.concatenate([np.where(real_split == "train")[0], n_real + np.where(virtual_split == "train")[0]])
+    valid_idx = np.concatenate([np.where(real_split == "valid")[0], n_real + np.where(virtual_split == "valid")[0]])
+    test_idx = np.concatenate([np.where(real_split == "test")[0], n_real + np.where(virtual_split == "test")[0]])
+    real_test_idx = np.where(real_split == "test")[0]
+    virtual_test_idx = n_real + np.where(virtual_split == "test")[0]
     if test_real_subject:
+        assert len(test_idx) == len(real_test_idx), "test_real_subject mode expects real IMU test windows only"
         assert np.all(meta["subject_id"][test_idx] == test_real_subject)
         assert not np.any(meta["subject_id"][train_idx] == test_real_subject)
         assert not np.any(meta["subject_id"][valid_idx] == test_real_subject)
+    if excluded_real_subjects:
+        for excluded_subject in excluded_real_subjects:
+            assert not np.any(meta["subject_id"] == excluded_subject), f"{excluded_subject} leaked into merged data"
     if excluded_virtual_subjects:
         train_virtual_subjects = set(meta["subject_id"][train_idx][meta["domain"][train_idx] == "virtual"].astype(str))
         leaked = sorted(train_virtual_subjects.intersection(excluded_virtual_subjects))
         if leaked:
             raise RuntimeError(f"Excluded virtual subjects leaked into training: {leaked}")
     assert x.shape[1:] == (args.seq_len, 26)
+    split_all = np.full((len(x),), "unused", dtype=object)
+    split_all[train_idx] = "train"
+    split_all[valid_idx] = "valid"
+    split_all[test_idx] = "test"
 
     real_index.to_csv(out / "real_window_index_with_split.csv", index=False)
-    virtual_index.to_csv(out / "virtual_window_index_train_only.csv", index=False)
+    virtual_index.to_csv(out / "virtual_window_index_with_split.csv", index=False)
     real_skipped.to_csv(out / "real_skipped_trials.csv", index=False)
     virtual_skipped.to_csv(out / "virtual_skipped_trials.csv", index=False)
     real_index.groupby(["subject_id", "split"]).size().unstack(fill_value=0).reset_index().to_csv(out / "real_split_report_by_subject.csv", index=False)
+    virtual_index.groupby(["subject_id", "split"]).size().unstack(fill_value=0).reset_index().to_csv(out / "virtual_split_report_by_subject.csv", index=False)
+    pd.DataFrame(
+        [
+            {"domain": "real", "split": split, "windows": int(np.sum(real_split == split))}
+            for split in ("train", "valid", "test")
+        ]
+        + [
+            {"domain": "virtual", "split": split, "windows": int(np.sum(virtual_split == split))}
+            for split in ("train", "valid", "test")
+        ]
+    ).to_csv(out / "split_report_by_domain.csv", index=False)
     write_json(
         out / "config_used.json",
         {
-            "experiment": "mixed_real_virtual_2shank_domain_aware_real_validation_w120",
+            "experiment": "mixed_real_virtual_2shank_domain_aware_trial_split_w120",
             "real_data_root": args.real_data_root,
             "virtual_data_root": args.virtual_data_root,
             "virtual_data_format": virtual_format,
             "stage1_label_set": args.stage1_label_set,
             "stage1_labels": stage1_names,
             "domain_aware": "one-hot appended per frame: real=[1,0], virtual=[0,1]",
-            "split_mode": "real_test_subject_holdout" if test_real_subject else "patient_internal_random_70_15_15_by_window",
+            "split_mode": "real_test_subject_holdout" if test_real_subject else "patient_internal_random_70_15_15_by_domain_trial_first",
+            "real_split_unit": args.real_split_unit,
+            "virtual_split_unit": args.virtual_split_unit,
             "test_real_subject": test_real_subject or None,
             "valid_ratio_remaining_real": args.valid_ratio_remaining_real if test_real_subject else None,
+            "excluded_real_subjects": excluded_real_subjects,
             "excluded_virtual_subjects": excluded_virtual_subjects,
-            "train": "real train windows + non-excluded virtual windows",
-            "validation": "real validation windows only",
-            "test": "real test windows only",
+            "virtual_train_only": bool(args.virtual_train_only),
+            "train": "real train windows + virtual train windows",
+            "validation": "real validation windows + virtual validation windows",
+            "test": "real test windows + virtual test windows",
             "seq_len": args.seq_len,
             "stride": args.stride,
             "counts": {
                 "real_windows": n_real,
                 "virtual_windows": n_virtual,
                 "train_windows": int(len(train_idx)),
-                "valid_real_windows": int(len(valid_idx)),
-                "test_real_windows": int(len(test_idx)),
+                "valid_windows": int(len(valid_idx)),
+                "test_windows": int(len(test_idx)),
+                "real_train_windows": int(np.sum(real_split == "train")),
+                "real_valid_windows": int(np.sum(real_split == "valid")),
+                "real_test_windows": int(np.sum(real_split == "test")),
+                "virtual_train_windows": int(np.sum(virtual_split == "train")),
+                "virtual_valid_windows": int(np.sum(virtual_split == "valid")),
+                "virtual_test_windows": int(np.sum(virtual_split == "test")),
             },
             "stage_dims": {
                 "stage1": "[120,26] -> [120,12]",
@@ -448,7 +504,7 @@ def run(args: argparse.Namespace) -> None:
     )
 
     device = torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
-    print(f"Loaded real={n_real}, virtual={n_virtual}; train={len(train_idx)}, valid(real)={len(valid_idx)}, test(real)={len(test_idx)}")
+    print(f"Loaded real={n_real}, virtual={n_virtual}; train={len(train_idx)}, valid={len(valid_idx)}, test={len(test_idx)}")
     print(f"Shapes: x={x.shape}, y1={y1.shape}, y2={y2.shape}, y3={y3.shape}; device={device}")
 
     # Stage 1
@@ -463,9 +519,9 @@ def run(args: argparse.Namespace) -> None:
     model1, _ = train_model_seq(model1, loader_train, loader_valid, device, args.seq_len, args.max_epochs, args.patience, args.learning_rate, args.weight_decay, args.gradient_clip_norm, out / "stage1")
     torch.save(model1.state_dict(), out / "stage1" / "best_model.pt")
     pred1 = y_scaler1.inverse(predict(model1, x1, device, args.batch_size)).reshape(len(x), args.seq_len, 12)
-    metrics1 = {"rmse_mm": rmse(pred1[test_idx], y1[test_idx]), "mae_mm": mae(pred1[test_idx], y1[test_idx]), "test_real_windows": int(len(test_idx))}
-    write_json(out / "stage1" / "test_metrics_real_only.json", metrics1)
-    np.savez_compressed(out / "stage1" / "stage1_predictions.npz", pred_positions=pred1.reshape(len(x), args.seq_len, 4, 3), gt_positions=y1.reshape(len(x), args.seq_len, 4, 3), domain=meta["domain"], sample_id=meta["sample_id"], subject_id=meta["subject_id"], split=np.where(np.isin(np.arange(len(x)), train_idx), "train", np.where(np.isin(np.arange(len(x)), valid_idx), "valid", "test")), position_names=np.asarray(stage1_names))
+    metrics1 = {"rmse_mm": rmse(pred1[test_idx], y1[test_idx]), "mae_mm": mae(pred1[test_idx], y1[test_idx]), "test_windows": int(len(test_idx))}
+    write_json(out / "stage1" / "test_metrics.json", metrics1)
+    np.savez_compressed(out / "stage1" / "stage1_predictions.npz", pred_positions=pred1.reshape(len(x), args.seq_len, 4, 3), gt_positions=y1.reshape(len(x), args.seq_len, 4, 3), domain=meta["domain"], sample_id=meta["sample_id"], subject_id=meta["subject_id"], trial_id=meta["trial_id"], cycle_id=meta["cycle_id"], split=split_all, position_names=np.asarray(stage1_names))
 
     # Stage 2
     stage2_input = np.concatenate([x, pred1], axis=-1)
@@ -481,9 +537,9 @@ def run(args: argparse.Namespace) -> None:
     model2, _ = train_model_seq(model2, loader_train, loader_valid, device, args.seq_len, args.max_epochs, args.patience, args.learning_rate, args.weight_decay, args.gradient_clip_norm, out / "stage2")
     torch.save(model2.state_dict(), out / "stage2" / "best_model.pt")
     pred2 = y_scaler2.inverse(predict(model2, x2, device, args.batch_size)).reshape(len(x), args.seq_len, 24)
-    metrics2 = {"rmse_mm": rmse(pred2[test_idx], y2[test_idx]), "mae_mm": mae(pred2[test_idx], y2[test_idx]), "mpjpe_mm": mpjpe(pred2[test_idx].reshape(-1, 8, 3), y2[test_idx].reshape(-1, 8, 3)), "test_real_windows": int(len(test_idx))}
-    write_json(out / "stage2" / "test_metrics_real_only.json", metrics2)
-    np.savez_compressed(out / "stage2" / "stage2_predictions.npz", pred_lower_joints=pred2.reshape(len(x), args.seq_len, 8, 3), gt_lower_joints=y2.reshape(len(x), args.seq_len, 8, 3), domain=meta["domain"], sample_id=meta["sample_id"], subject_id=meta["subject_id"])
+    metrics2 = {"rmse_mm": rmse(pred2[test_idx], y2[test_idx]), "mae_mm": mae(pred2[test_idx], y2[test_idx]), "mpjpe_mm": mpjpe(pred2[test_idx].reshape(-1, 8, 3), y2[test_idx].reshape(-1, 8, 3)), "test_windows": int(len(test_idx))}
+    write_json(out / "stage2" / "test_metrics.json", metrics2)
+    np.savez_compressed(out / "stage2" / "stage2_predictions.npz", pred_lower_joints=pred2.reshape(len(x), args.seq_len, 8, 3), gt_lower_joints=y2.reshape(len(x), args.seq_len, 8, 3), domain=meta["domain"], sample_id=meta["sample_id"], subject_id=meta["subject_id"], trial_id=meta["trial_id"], cycle_id=meta["cycle_id"], split=split_all)
 
     # Stage 3
     stage3_input = np.concatenate([x, pred2], axis=-1)
@@ -499,18 +555,18 @@ def run(args: argparse.Namespace) -> None:
     pred3 = predict(model3, x3, device, args.batch_size).reshape(len(x), args.seq_len, 6, 6)
     gt3 = y3.reshape(len(x), args.seq_len, 6, 6)
     geo_mean, geo_per = geodesic_deg(pred3[test_idx], gt3[test_idx])
-    metrics3 = {"rot6d_rmse": rmse(pred3[test_idx], gt3[test_idx]), "rot6d_mae": mae(pred3[test_idx], gt3[test_idx]), "geodesic_error_deg": geo_mean, "per_joint_geodesic_error_deg": geo_per, "test_real_windows": int(len(test_idx))}
-    write_json(out / "stage3" / "test_metrics_real_only.json", metrics3)
+    metrics3 = {"rot6d_rmse": rmse(pred3[test_idx], gt3[test_idx]), "rot6d_mae": mae(pred3[test_idx], gt3[test_idx]), "geodesic_error_deg": geo_mean, "per_joint_geodesic_error_deg": geo_per, "test_windows": int(len(test_idx))}
+    write_json(out / "stage3" / "test_metrics.json", metrics3)
     with torch.no_grad():
         pred_R = rot6d_to_matrix(torch.tensor(pred3.reshape(-1, 6, 6), dtype=torch.float32)).numpy().reshape(len(x), args.seq_len, 6, 3, 3)
         gt_R = rot6d_to_matrix(torch.tensor(gt3.reshape(-1, 6, 6), dtype=torch.float32)).numpy().reshape(len(x), args.seq_len, 6, 3, 3)
-    np.savez_compressed(out / "stage3" / "stage3_predictions.npz", pred_rot6d=pred3, gt_rot6d=gt3, pred_rotation_matrix=pred_R, gt_rotation_matrix=gt_R, domain=meta["domain"], sample_id=meta["sample_id"], subject_id=meta["subject_id"], rotation_joint_names=np.asarray(ROTATION_NAMES))
+    np.savez_compressed(out / "stage3" / "stage3_predictions.npz", pred_rot6d=pred3, gt_rot6d=gt3, pred_rotation_matrix=pred_R, gt_rotation_matrix=gt_R, domain=meta["domain"], sample_id=meta["sample_id"], subject_id=meta["subject_id"], trial_id=meta["trial_id"], cycle_id=meta["cycle_id"], split=split_all, rotation_joint_names=np.asarray(ROTATION_NAMES))
 
     # Stage 4 real test only
     pred_angles = rot6d_to_angles(pred3, ROTATION_NAMES)
     overall4, per4 = angle_metrics(pred_angles[test_idx], angles[test_idx], ANGLE_NAMES)
-    write_json(out / "stage4" / "test_metrics_real_only.json", {"overall": overall4, "per_angle": per4})
-    pd.DataFrame(per4).to_csv(out / "stage4" / "per_angle_metrics_real_only.csv", index=False)
+    write_json(out / "stage4" / "test_metrics.json", {"overall": overall4, "per_angle": per4})
+    pd.DataFrame(per4).to_csv(out / "stage4" / "per_angle_metrics.csv", index=False)
     save_stage4_csv(out / "stage4" / "stage4_angle_predictions.csv", pred_angles[test_idx], angles[test_idx], meta["sample_id"][test_idx], meta["subject_id"][test_idx], meta["trial_id"][test_idx], meta["cycle_id"][test_idx], ANGLE_NAMES)
     maybe_plot_stage4(out / "stage4", pred_angles[test_idx], angles[test_idx], ANGLE_NAMES, "Mixed real+virtual domain-aware Stage4 real test")
 
@@ -518,17 +574,22 @@ def run(args: argparse.Namespace) -> None:
         split_description = (
             f"- Split mode: real test-subject holdout.\n"
             f"- Test: all real IMU windows from {test_real_subject} only = {len(test_idx)}.\n"
-            f"- Validation: real IMU windows from remaining subjects only, window-level valid ratio = {args.valid_ratio_remaining_real:.2f}, count = {len(valid_idx)}.\n"
-            f"- Train: real IMU train windows from remaining subjects + non-excluded virtual windows = {len(train_idx)}.\n"
+            f"- Validation: real IMU windows from remaining subjects only, valid ratio = {args.valid_ratio_remaining_real:.2f}, count = {len(valid_idx)}.\n"
+            f"- Train: real IMU train windows from remaining subjects + virtual train windows = {len(train_idx)}.\n"
+            f"- Excluded real subjects: {', '.join(excluded_real_subjects) if excluded_real_subjects else 'none'}.\n"
             f"- Excluded virtual subjects from training: {', '.join(excluded_virtual_subjects) if excluded_virtual_subjects else 'none'}.\n"
+            f"- Virtual train-only: {bool(args.virtual_train_only)}.\n"
             f"- Safety check: no {test_real_subject} real or virtual windows are used in train/validation.\n"
         )
     else:
         split_description = (
-            f"- Train: real train windows + all virtual windows = {len(train_idx)}\n"
-            f"- Validation: real validation windows only = {len(valid_idx)}\n"
-            f"- Test: real test windows only = {len(test_idx)}\n"
-            f"- Real split follows patient-internal random 70/15/15 by windows from the real S3-frame cache.\n"
+            f"- Split mode: patient-internal random 70/15/15, split first then windowing.\n"
+            f"- Real split unit: {args.real_split_unit}; virtual split unit: {args.virtual_split_unit}.\n"
+            f"- Train: real train windows + virtual train windows = {len(train_idx)}\n"
+            f"- Validation: real validation windows + virtual validation windows = {len(valid_idx)}\n"
+            f"- Test: real test windows + virtual test windows = {len(test_idx)}\n"
+            f"- Real train/valid/test windows: {int(np.sum(real_split == 'train'))}/{int(np.sum(real_split == 'valid'))}/{int(np.sum(real_split == 'test'))}\n"
+            f"- Virtual train/valid/test windows: {int(np.sum(virtual_split == 'train'))}/{int(np.sum(virtual_split == 'valid'))}/{int(np.sum(virtual_split == 'test'))}\n"
         )
 
     summary = f"""Mixed Real + Virtual 2-Shank Domain-Aware Stage1-Stage4
@@ -555,7 +616,7 @@ Domain-aware input:
 Split:
 {split_description}
 
-Real-only test metrics:
+Mixed test metrics:
 - Stage1 RMSE: {metrics1['rmse_mm']:.4f} mm, MAE: {metrics1['mae_mm']:.4f} mm
 - Stage2 RMSE: {metrics2['rmse_mm']:.4f} mm, MAE: {metrics2['mae_mm']:.4f} mm, MPJPE: {metrics2['mpjpe_mm']:.4f} mm
 - Stage3 Rot6D RMSE: {metrics3['rot6d_rmse']:.6f}, geodesic: {metrics3['geodesic_error_deg']:.4f} deg
@@ -577,10 +638,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--stride", type=int, default=20)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--stage1_label_set", choices=["shank_foot", "knee_ankle"], default="shank_foot")
+    parser.add_argument("--real_split_unit", choices=["window", "trial"], default="trial", help="Split real IMU data by window or by whole trial.")
+    parser.add_argument("--virtual_split_unit", choices=["window", "trial"], default="trial", help="Split virtual IMU data by window or by whole trial.")
     parser.add_argument("--test_real_subject", default="", help="If set, all real IMU windows from this subject become the only test set.")
     parser.add_argument("--valid_ratio_remaining_real", type=float, default=0.15, help="Validation ratio for non-test real IMU windows when --test_real_subject is used.")
+    parser.add_argument("--exclude_real_subjects", default="", help="Comma-separated real subjects to remove before training/evaluation.")
     parser.add_argument("--exclude_virtual_subjects", default="", help="Comma-separated virtual subjects to exclude from training.")
     parser.add_argument("--exclude_test_subject_virtual", action="store_true", help="Exclude --test_real_subject from virtual training windows.")
+    parser.add_argument("--virtual_train_only", action="store_true", help="Force all remaining virtual IMU windows into the training set.")
     parser.add_argument("--batch_size", type=int, default=128)
     parser.add_argument("--max_epochs", type=int, default=120)
     parser.add_argument("--patience", type=int, default=20)

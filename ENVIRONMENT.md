@@ -85,3 +85,27 @@ python scripts/plot_joint_angle_curves.py --help
 
 Full retraining requires the original data folders and project training modules
 described in `Project2_Submission/README.md`.
+
+## Verified CUDA Environment
+
+The following Python interpreter was verified for CUDA training on this machine:
+
+```powershell
+E:\MyProjects\IMU_Gait_Model\env\python.exe
+```
+
+Detected configuration:
+
+```text
+torch 2.5.1+cu121
+torch.version.cuda 12.1
+cuda_available True
+GPU NVIDIA GeForce RTX 4060 Laptop GPU
+```
+
+Full trial-level mixed training command:
+
+```powershell
+$env:KMP_DUPLICATE_LIB_OK="TRUE"
+& "E:\MyProjects\IMU_Gait_Model\env\python.exe" Project2_Submission\scripts\train_mixed.py --run_training --real_split_unit trial --output_dir training_outputs\mixed_trialsplit_cuda_lr3e4_ep240
+```

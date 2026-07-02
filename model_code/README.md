@@ -37,8 +37,26 @@ This folder contains the model and pipeline code needed for the Project2 Stage1-
   - Mocap-direct sagittal angle helper.
 - `evaluate_stage4_continuous_trial_fusion.py`
   - Center-weighted continuous trial fusion for Stage 4 predictions.
+- `compute_continuous_stage4_side_metrics.py`
+  - Healthy/paretic side Stage4 metrics from continuous weighted-fusion angle predictions.
+- `compute_continuous_stage4_joint_metrics.py`
+  - Hip/knee/ankle Stage4 joint-level metrics from continuous weighted-fusion angle predictions.
 - `compute_mixed_stage4_frontal_xz_error.py`
   - Frontal/XZ evaluation for the mixed experiment.
+
+## P4 Holdout + Fine-tuning Entry Point
+
+The package also includes a P4-specific reproduction wrapper:
+
+```bash
+python scripts/run_p4_holdout_finetune.py --dry_run
+python scripts/run_p4_holdout_finetune.py --all
+```
+
+This wrapper runs the strict P4 real-IMU holdout base experiment, then fine-tunes
+on P4 real trials plus P4 virtual IMU windows.  It also regenerates continuous
+Stage4 fusion metrics, healthy/paretic side metrics, and joint-level metrics.
+Outputs are written under `Project2_Submission/training_outputs/`.
 
 ## Data Requirement
 

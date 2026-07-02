@@ -114,18 +114,19 @@ Project2_Submission/
 
 ### 数据划分
 
-- Split mode：`patient_internal_random_70_15_15_by_window`。
-- Split unit：`sliding window`。
+- 当前默认 Split mode：`patient_internal_random_70_15_15_by_trial`。
+- 当前默认 Split unit：`trial`。
+- 每个真实 IMU trial 会完整归属到 train / validation / test 中的一个集合，不再把同一 trial 的不同 window 随机分到多个集合。
 - Random seed：42。
 - Train：real train windows + all virtual windows。
 - Validation：仅使用 real validation windows。
 - Test：仅使用 real test windows。
-- 原始打包结果对应的 real train windows：1201。
-- 原始打包结果对应的 real validation windows：255。
-- 原始打包结果对应的 real test windows：267。
-- 原始打包结果对应的 virtual train windows：4101。
-- 原始打包结果对应的 total train windows：5302。
-- 补齐 Stage1/Stage2/Stage3 标签和 aligned source CSV 后，重新运行 `--run_training` 时可用 real windows 增加到 1811，1 epoch smoke test 中 train / validation / test windows 为 5363 / 267 / 282。
+- 原始打包结果曾使用 window-level split：real train / validation / test windows = 1201 / 255 / 267。
+  - 补齐 Stage1/Stage2/Stage3 标签和 aligned source CSV 后，可用 real windows 增加到 1811。历史 window-level smoke test 中 train / validation / test windows 为 5363 / 267 / 282。
+- 改为 trial-level split 后，1 epoch smoke test 中 real train / validation / test windows 为 1158 / 190 / 463，对应 real train / validation / test trials 为 45 / 8 / 16；加上 4101 个 virtual train windows 后，总 train windows 为 5259。
+- Trial-level split 详细报告见 `data_split/trial_split_experiment_report.txt`。
+- Trial-level split 的 subject/window 汇总见 `data_split/trial_split_real_windows_by_subject.csv`。
+- Trial-level split 的 trial 清单见 `data_split/trial_split_real_trials.csv`。
 
 ### 当前提交包内的数据规模
 
@@ -211,17 +212,23 @@ python scripts/train_mixed.py --run_training
 
 注意：本提交包中的训练脚本使用顶部 `CONFIG` 字典和 package-relative path。`--run_training` 会调用 `model_code/` 中的完整训练代码；如果没有提供上面所列的数据目录，训练会因为缺少数据而停止。
 
+当前 `train_mixed.py` 默认使用 trial-level split。若需要显式指定：
+
+```bash
+python scripts/train_mixed.py --run_training --real_split_unit trial
+```
+
 快速 smoke test 可以只跑 1 个 epoch：
 
 ```bash
-python scripts/train_mixed.py --run_training --max_epochs 1 --batch_size 96 --output_dir training_smoke/mixed_wrapper_smoke --cpu
+python scripts/train_mixed.py --run_training --real_split_unit trial --rebuild_cache --max_epochs 1 --batch_size 96 --output_dir training_smoke/mixed_trialsplit_smoke --cpu
 ```
 
 在当前 Windows / Anaconda 环境中，PyTorch 与 NumPy 可能触发 Intel OpenMP 重复加载错误。如果出现 `OMP: Error #15`，可临时设置：
 
 ```powershell
 $env:KMP_DUPLICATE_LIB_OK="TRUE"
-python scripts/train_mixed.py --run_training --max_epochs 1 --batch_size 96 --output_dir training_smoke/mixed_wrapper_smoke --cpu
+python scripts/train_mixed.py --run_training --real_split_unit trial --rebuild_cache --max_epochs 1 --batch_size 96 --output_dir training_smoke/mixed_trialsplit_smoke --cpu
 ```
 
 该设置适合用于 smoke test；正式训练时更推荐整理环境中的 OpenMP / MKL 依赖，避免重复加载。
@@ -324,8 +331,10 @@ python scripts/evaluate_stage1234.py
 
 ## 复现说明
 
-- Python 版本：当前打包文件中没有记录。
+- Python 版本：CUDA 训练环境中已验证为 `E:\MyProjects\IMU_Gait_Model\env\python.exe`。
 - 主要依赖：PyTorch、NumPy、pandas、scikit-learn、matplotlib。
+- 已验证可用的 CUDA 训练环境：`E:\MyProjects\IMU_Gait_Model\env\python.exe`。
+- 该环境中 PyTorch 为 `2.5.1+cu121`，`torch.cuda.is_available() = True`，GPU 为 `NVIDIA GeForce RTX 4060 Laptop GPU`。
 - 本提交包包含环境文件：
   - `requirements.txt` 用于 pip。
   - `environment.yml` 用于 conda。
@@ -337,19 +346,21 @@ python scripts/evaluate_stage1234.py
   2. 运行 `python scripts/evaluate_stage1234.py`，从 `source_outputs/` 重新生成 compact CSV summaries。
   3. 运行 `python scripts/plot_joint_angle_curves.py`，从 `source_outputs/` 重新生成关节角度图。
   4. 或运行 `python scripts/train_mixed.py --reproduce_results`，一次性生成结果表格和图。
+- 完整 CUDA trial-split 训练已完成一次，报告见 `data_split/cuda_training_report.txt`。
+- 完整 CUDA trial-split 训练输出目录为 `training_outputs/mixed_trialsplit_cuda_lr3e4_ep240`。该目录包含 checkpoint 和预测文件，默认被 `.gitignore` 忽略，避免 GitHub 包体过大。
 - 复现本包中结果表格和图时，不需要外部 raw data path。
-- 只有在进行完整重新训练时，才需要原始大体积 IMU / Mocap 数据和完整训练代码。
+- 当前包内已包含完整训练所需的 compact processed IMU 数据、Mocap label、模型代码和训练代码；只有更上游的原始大体积 IMU / Mocap 文件没有包含。
 - 从 `source_outputs/` 复现本包内 metrics / plots 时，不需要 pretrained model checkpoints。
 
 ### Self-contained 范围
 
-该文件夹可以独立复现当前打包的数值结果和图表。它也包含完整模型与训练代码；但若要完整重新训练，需要额外提供原始/处理后的 IMU 与 Mocap label 数据。checkpoint 不是复现已打包结果所必需的。
+该文件夹可以独立复现当前打包的数值结果和图表，也可以使用包内 compact processed data/labels 重新训练 trial-level mixed model。checkpoint 不是复现已打包结果所必需的；重新训练会生成新的 checkpoint 到 `training_outputs/`。
 
 ## 当前限制
 
-- `Project2_Submission/` 中不包含原始大体积数据。
+- `Project2_Submission/` 中不包含上游原始大体积 IMU / Mocap 数据，但包含本实验重新训练所需的 compact processed data/labels。
 - 不包含模型 checkpoint，例如 `best_model.pt`，也不包含原始 `.npz` prediction arrays。
-- 本提交包包含完整模型与训练代码，但不包含大体积原始/处理后数据。因此，如果不额外提供数据，只能从已包含的 JSON / CSV source outputs 复现结果表格和图；提供数据后可通过 `--run_training` 重新训练。
+- 本提交包包含完整模型与训练代码，也包含本实验所需的 compact processed data/labels。`--run_training` 可以直接重新训练；更上游的数据切片/坐标转换仍需要原始大文件。
 - nRMSE 不可用，因为原始实验输出没有保存 normalization denominator。
 - 真实 IMU 到 Mocap 的精确 temporal lag 当前不可用。
 - 当前打包文件中没有记录单一全局 Python 版本和完整 package versions。

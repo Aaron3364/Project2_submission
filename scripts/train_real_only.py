@@ -43,6 +43,7 @@ def run_full_training(
     max_epochs: int | None = None,
     batch_size: int | None = None,
     output_dir: str | None = None,
+    split_unit: str | None = None,
 ) -> None:
     """Run the full real-only two-shank Stage1-Stage4 training pipeline."""
     training_script = MODEL_CODE_DIR / "run_s1s2_mocap_s3_frame_stage1234.py"
@@ -59,7 +60,7 @@ def run_full_training(
         "--stride",
         str(CONFIG["stride"]),
         "--split_unit",
-        "window",
+        split_unit or CONFIG["split_unit"],
         "--stage1_label_set",
         CONFIG["stage1_label_set"],
         "--batch_size",
@@ -91,6 +92,7 @@ CONFIG: dict[str, Any] = {
     "training_mode": "real IMU only baseline",
     "expected_real_data_root": "data/processed_s1s2_mocap_s3_frame_no_extra_gravity_removal",
     "stage1_label_set": "knee_ankle",
+    "split_unit": "trial",
     "window_length": 120,
     "stride": 20,
     "learning_rate": 3e-4,
@@ -112,6 +114,7 @@ def main() -> None:
     parser.add_argument("--max_epochs", type=int, default=None, help="Override max epochs when --run_training is used. Useful for smoke tests.")
     parser.add_argument("--batch_size", type=int, default=None, help="Override batch size when --run_training is used.")
     parser.add_argument("--output_dir", default=None, help="Package-relative output directory when --run_training is used.")
+    parser.add_argument("--split_unit", choices=["window", "trial"], default=None, help="Override real-only split unit when --run_training is used. Default is trial.")
     parser.add_argument("--cpu", action="store_true", help="Force CPU when --run_training is used.")
     parser.add_argument("--rebuild_cache", action="store_true", help="Rebuild cached window datasets when --run_training is used.")
     args = parser.parse_args()
@@ -125,6 +128,7 @@ def main() -> None:
             max_epochs=args.max_epochs,
             batch_size=args.batch_size,
             output_dir=args.output_dir,
+            split_unit=args.split_unit,
         )
     if args.dry_run or (not args.reproduce_results and not args.run_training):
         print("\nNo action was started. Use --reproduce_results for packaged outputs or --run_training for full training.")
