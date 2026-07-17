@@ -1,0 +1,5 @@
+condition,trial_id,finetune_split,windows
+with_cane,hemi040101,train,38
+with_cane,hemi040102,valid,33
+without_cane,hemi040202,test,31
+without_cane,hemi040205,train,32

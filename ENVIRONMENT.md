@@ -83,8 +83,26 @@ python scripts/evaluate_stage1234.py --help
 python scripts/plot_joint_angle_curves.py --help
 ```
 
-Full retraining requires the original data folders and project training modules
-described in `Project2_Submission/README.md`.
+The packaged `data/` directory contains the compact processed IMU data and
+labels required for the reproduced training pipelines. Raw upstream IMU/Mocap
+files are not needed for the included Stage 1--4 training runs.
+
+## Notebook Reproduction and Smoke Test
+
+Install JupyterLab through `requirements.txt` or `environment.yml`, then run
+the notebook suite from `Project2_Submission/reproduction/`. Start with
+`00_pretrain_patient_holdout/pretrain_patient_holdout.ipynb`: it regenerates
+mixed, real-only, or direct IMU-to-Rot6D subject-holdout checkpoints from the
+packaged data. Downstream A/B/C notebooks load those local checkpoints.
+
+For a short end-to-end check without Jupyter:
+
+```powershell
+python reproduction/smoke_test.py
+```
+
+The smoke test uses one epoch per stage and writes disposable artifacts below
+`outputs/smoke_test/`; that directory is ignored by Git.
 
 ## Verified CUDA Environment
 

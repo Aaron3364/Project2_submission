@@ -220,7 +220,7 @@ def run(args: argparse.Namespace) -> None:
         args.seed,
     )
 
-    virtual_data, virtual_index, virtual_skipped, virtual_format = build_virtual_windows_auto(
+    virtual_data_all, virtual_index_all, virtual_skipped, virtual_format = build_virtual_windows_auto(
         virtual_root,
         args.seq_len,
         args.stride,
@@ -228,24 +228,30 @@ def run(args: argparse.Namespace) -> None:
         args.virtual_split_unit,
         args.stage1_label_set,
     )
-    excluded_virtual_subjects = parse_subject_list(args.exclude_virtual_subjects)
-    if args.exclude_test_subject_virtual and args.subject_id not in excluded_virtual_subjects:
-        excluded_virtual_subjects.append(args.subject_id)
-    virtual_data, virtual_index = filter_subjects_from_domain(virtual_data, virtual_index, excluded_virtual_subjects)
-    virtual_index = virtual_index.copy()
-    virtual_index["split"] = "train"
-    virtual_index["domain"] = "virtual"
+    # Keep target-subject virtual samples separate from the pretrained domain.
+    # They may augment only the fine-tuning train split, never its validation
+    # or real-IMU test trials.
     p10_virtual_count = 0
     p10_virtual_data = None
     p10_virtual_index = pd.DataFrame()
     if args.include_subject_virtual_in_finetune:
-        p10_virtual_mask = virtual_index["subject_id"].astype(str).eq(args.subject_id).to_numpy()
-        p10_virtual_count = int(p10_virtual_mask.sum())
+        target_virtual_mask = virtual_index_all["subject_id"].astype(str).eq(args.subject_id).to_numpy()
+        p10_virtual_count = int(target_virtual_mask.sum())
         if p10_virtual_count > 0:
-            p10_virtual_data = subset_window_data(virtual_data, p10_virtual_mask)
-            p10_virtual_index = virtual_index[p10_virtual_mask].reset_index(drop=True)
+            p10_virtual_data = subset_window_data(virtual_data_all, target_virtual_mask)
+            p10_virtual_index = virtual_index_all[target_virtual_mask].reset_index(drop=True)
         else:
             print(f"Warning: no {args.subject_id} virtual windows are available for fine-tuning.")
+
+    excluded_virtual_subjects = parse_subject_list(args.exclude_virtual_subjects)
+    if args.exclude_test_subject_virtual and args.subject_id not in excluded_virtual_subjects:
+        excluded_virtual_subjects.append(args.subject_id)
+    virtual_data, virtual_index = filter_subjects_from_domain(
+        virtual_data_all, virtual_index_all, excluded_virtual_subjects
+    )
+    virtual_index = virtual_index.copy()
+    virtual_index["split"] = "train"
+    virtual_index["domain"] = "virtual"
 
     real_x = append_domain_flag(base_real_data["x"], "real")
     virtual_x = append_domain_flag(virtual_data["x"], "virtual")
@@ -307,21 +313,27 @@ def run(args: argparse.Namespace) -> None:
 
     model1_base = load_state(instantiate_stage1(args), pretrained_dir / "stage1" / "best_model.pt", device)
     model1 = load_state(instantiate_stage1(args), pretrained_dir / "stage1" / "best_model.pt", device)
-    print("\nFine-tuning Stage 1")
-    loader_train, loader_valid = make_loaders(ft_x1, ft_y1_scaled, ft_train_idx_stage1, ft_valid_idx_stage1, args.batch_size)
-    model1, _ = train_model_seq(
-        model1,
-        loader_train,
-        loader_valid,
-        device,
-        args.seq_len,
-        args.max_epochs,
-        args.patience,
-        args.learning_rate,
-        args.weight_decay,
-        args.gradient_clip_norm,
-        out / "stage1",
-    )
+    if args.stage3_only_finetune:
+        print("\nSkipping Stage 1 fine-tuning; using pretrained Stage 1 checkpoint.")
+        pd.DataFrame(
+            [{"epoch": 0, "train_loss": np.nan, "valid_loss": np.nan, "note": "stage3_only_finetune: pretrained checkpoint reused"}]
+        ).to_csv(out / "stage1" / "train_log.csv", index=False)
+    else:
+        print("\nFine-tuning Stage 1")
+        loader_train, loader_valid = make_loaders(ft_x1, ft_y1_scaled, ft_train_idx_stage1, ft_valid_idx_stage1, args.batch_size)
+        model1, _ = train_model_seq(
+            model1,
+            loader_train,
+            loader_valid,
+            device,
+            args.seq_len,
+            args.max_epochs,
+            args.patience,
+            args.learning_rate,
+            args.weight_decay,
+            args.gradient_clip_norm,
+            out / "stage1",
+        )
     torch.save(model1.state_dict(), out / "stage1" / "best_model.pt")
     base_pred1 = y_scaler1.inverse(predict(model1_base, base_x1, device, args.batch_size)).reshape(len(base_x), args.seq_len, 12)
     p10_pred1 = y_scaler1.inverse(predict(model1, p10_x1, device, args.batch_size)).reshape(len(p10_x), args.seq_len, 12)
@@ -367,21 +379,27 @@ def run(args: argparse.Namespace) -> None:
 
     model2_base = load_state(instantiate_stage2(args), pretrained_dir / "stage2" / "best_model.pt", device)
     model2 = load_state(instantiate_stage2(args), pretrained_dir / "stage2" / "best_model.pt", device)
-    print("\nFine-tuning Stage 2")
-    loader_train, loader_valid = make_loaders(ft_x2, ft_y2_scaled, ft_train_idx_stage2, ft_valid_idx_stage2, args.batch_size)
-    model2, _ = train_model_seq(
-        model2,
-        loader_train,
-        loader_valid,
-        device,
-        args.seq_len,
-        args.max_epochs,
-        args.patience,
-        args.learning_rate,
-        args.weight_decay,
-        args.gradient_clip_norm,
-        out / "stage2",
-    )
+    if args.stage3_only_finetune:
+        print("\nSkipping Stage 2 fine-tuning; using pretrained Stage 2 checkpoint.")
+        pd.DataFrame(
+            [{"epoch": 0, "train_loss": np.nan, "valid_loss": np.nan, "note": "stage3_only_finetune: pretrained checkpoint reused"}]
+        ).to_csv(out / "stage2" / "train_log.csv", index=False)
+    else:
+        print("\nFine-tuning Stage 2")
+        loader_train, loader_valid = make_loaders(ft_x2, ft_y2_scaled, ft_train_idx_stage2, ft_valid_idx_stage2, args.batch_size)
+        model2, _ = train_model_seq(
+            model2,
+            loader_train,
+            loader_valid,
+            device,
+            args.seq_len,
+            args.max_epochs,
+            args.patience,
+            args.learning_rate,
+            args.weight_decay,
+            args.gradient_clip_norm,
+            out / "stage2",
+        )
     torch.save(model2.state_dict(), out / "stage2" / "best_model.pt")
     base_x2 = x_scaler2.transform(base_stage2_input)
     base_pred2 = y_scaler2.inverse(predict(model2_base, base_x2, device, args.batch_size)).reshape(len(base_x), args.seq_len, 24)
@@ -528,6 +546,7 @@ def run(args: argparse.Namespace) -> None:
         "finetune_test_windows": int(len(ft_test_idx)),
         "include_subject_virtual_in_finetune": bool(args.include_subject_virtual_in_finetune),
         "subject_virtual_finetune_train_windows": int(p10_virtual_count if args.include_subject_virtual_in_finetune else 0),
+        "stage3_only_finetune": bool(args.stage3_only_finetune),
         "excluded_real_subjects": excluded_real_subjects,
         "excluded_virtual_subjects": excluded_virtual_subjects,
         "virtual_data_format": virtual_format,
@@ -549,6 +568,7 @@ Fine-tuning data:
 - Fine-tune train/valid/test windows: {len(ft_train_idx)} / {len(ft_valid_idx)} / {len(ft_test_idx)}
 - Fine-tune train/valid/test ratios: {args.finetune_train_ratio:.2f} / {args.finetune_valid_ratio:.2f} / {1.0 - args.finetune_train_ratio - args.finetune_valid_ratio:.2f}
 - {args.subject_id} virtual windows added to fine-tune train: {p10_virtual_count if args.include_subject_virtual_in_finetune else 0}
+- stage3_only_finetune: {args.stage3_only_finetune}
 
 Settings:
 - learning_rate: {args.learning_rate}
@@ -590,6 +610,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--exclude_virtual_subjects", default="P11")
     parser.add_argument("--exclude_test_subject_virtual", action="store_true")
     parser.add_argument("--include_subject_virtual_in_finetune", action="store_true")
+    parser.add_argument(
+        "--stage3_only_finetune",
+        action="store_true",
+        help="Reuse pretrained Stage 1/2 checkpoints and fine-tune only Stage 3.",
+    )
     parser.add_argument("--batch_size", type=int, default=32)
     parser.add_argument("--max_epochs", type=int, default=80)
     parser.add_argument("--patience", type=int, default=15)

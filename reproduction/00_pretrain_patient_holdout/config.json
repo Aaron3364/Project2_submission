@@ -1,0 +1,27 @@
+{
+  "subjects": [
+    "P4"
+  ],
+  "pretrain_variant": "mixed",
+  "checkpoint_templates": {
+    "mixed": "outputs/pretrained/mixed_real_virtual_trialsplit_test{subject}_noP11_virtualTrainOnly_lr3e4_ep240",
+    "real_only": "outputs/pretrained/realonly_trialsplit_test{subject}_noP11_lr3e4_ep240",
+    "direct": "outputs/pretrained/direct_imu_rot6d_trialsplit_test{subject}_noP11_virtualTrainOnly_lr3e4_ep240"
+  },
+  "real_data_root": "data/processed_s1s2_mocap_s3_frame_no_extra_gravity_removal",
+  "virtual_data_root": "data/pelvis_relative_virtual_imu_real_definition",
+  "window": {
+    "length": 120,
+    "stride": 20
+  },
+  "training": {
+    "max_epochs": 240,
+    "patience": 35,
+    "batch_size": 96,
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 1.0
+  },
+  "stage1_label_set": "knee_ankle",
+  "output_subdirectory": "outputs/reproduction/00_pretrain_patient_holdout"
+}

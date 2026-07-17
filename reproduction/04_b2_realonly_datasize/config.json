@@ -1,0 +1,38 @@
+{
+  "subjects": [
+    "P4",
+    "P7",
+    "P8",
+    "P10",
+    "P15"
+  ],
+  "finetune_ratios": [
+    0.3,
+    0.4,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "split_seeds": [
+    1042,
+    2042,
+    3042
+  ],
+  "learning_rate": 0.001,
+  "pretrained_checkpoint_template": "outputs/pretrained/realonly_trialsplit_test{subject}_noP11_lr3e4_ep240",
+  "fixed_test_table": "reproduction/shared/fixed_ratio100_test_trials_by_subject_seed.csv",
+  "source_split_root": "reproduction/shared/source_trial_splits",
+  "real_data_root": "data/processed_s1s2_mocap_s3_frame_no_extra_gravity_removal",
+  "window": {
+    "length": 120,
+    "stride": 20
+  },
+  "training": {
+    "max_epochs": 80,
+    "patience": 15,
+    "batch_size": 32
+  },
+  "output_subdirectory": "outputs/reproduction/04_b2_realonly_datasize"
+}

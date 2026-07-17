@@ -1,0 +1,38 @@
+{
+  "subjects": [
+    "P1",
+    "P4",
+    "P6",
+    "P7",
+    "P8",
+    "P10",
+    "P15",
+    "P17"
+  ],
+  "finetune_learning_rate": 0.001,
+  "pretrained_checkpoint_template": "outputs/pretrained/direct_imu_rot6d_trialsplit_test{subject}_noP11_virtualTrainOnly_lr3e4_ep240",
+  "real_data_root": "data/processed_s1s2_mocap_s3_frame_no_extra_gravity_removal",
+  "virtual_data_root": "data/pelvis_relative_virtual_imu_real_definition",
+  "window": {
+    "length": 120,
+    "stride": 20
+  },
+  "trial_split": {
+    "unit": "trial",
+    "train": 0.7,
+    "valid": 0.15,
+    "test": 0.15,
+    "seed": 1042
+  },
+  "training": {
+    "max_epochs": 80,
+    "patience": 15,
+    "batch_size": 96
+  },
+  "model": {
+    "input_dim": 26,
+    "output_dim": 36,
+    "domain_aware": true
+  },
+  "output_subdirectory": "outputs/reproduction/07_c3_direct_imu_rot6d_ablation"
+}

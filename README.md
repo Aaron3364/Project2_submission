@@ -1,5 +1,22 @@
 # Project2 Submission
 
+## GitHub 完整复现
+
+本包已包含模型代码、处理后的 real/virtual IMU 数据和 Stage 1--3 标签。为避免提交大体积二进制文件，预训练 checkpoint 不随仓库发布，但可完全由包内数据重新生成，不依赖 `real_results/` 或本机绝对路径。
+
+推荐顺序如下：
+
+1. 在 `Project2_Submission/` 中按 `requirements.txt` 或 `environment.yml` 建立环境。
+2. 运行 `python reproduction/smoke_test.py`。该测试会在 `outputs/smoke_test/` 中完成一次 1-epoch 的 mixed 预训练、Stage 3-only 微调和连续 Stage 4 评估。
+3. 打开 `reproduction/00_pretrain_patient_holdout/pretrain_patient_holdout.ipynb`，设置 `RUN_TRAINING=True`，选择 `mixed`、`real_only` 或 `direct`，为所需 holdout 患者生成 checkpoint。
+4. 再运行 A1/A2/B1/B2/B3/C1/C3 对应 notebook。它们只读取 `outputs/pretrained/` 下由第 3 步生成的包内 checkpoint。
+
+已执行的验证记录见 [reproduction/SMOKE_TEST.md](reproduction/SMOKE_TEST.md)。
+
+所有 split 均先按完整 trial 划分、再切成长度 120、stride 20 的窗口。B1/B2/B3 所用的历史 whole-trial split CSV 位于 `reproduction/shared/source_trial_splits/`；其 `manifest.json` 记录了历史上未生成的条件，脚本会跳过这些条件而不会伪造划分。
+
+> 新增的 A1/A2/B1/B2/B3/C1/C3 复现实验 notebook、配置和运行说明见 [reproduction/README.md](reproduction/README.md)。
+
 ## 实验名称
 
 `mixed_real_no_extra_gravity_plus_virtual_realdef_2shank_domain_aware_stage1_knee_ankle_w120_tuned_lr3e4_ep240`
@@ -152,7 +169,7 @@ Project2_Submission/
 - `run_s1s2_mocap_s3_frame_stage1234.py`：real-only baseline 的完整 Stage1-Stage4 训练流程。
 - `run_single_gait_cycle_stage1234.py`：共享 dataset、scaler、training loop、prediction、metrics 和 Stage 4 angle conversion 工具。
 
-需要注意：完整代码已经包含，但完整重新训练仍需要原始/处理后的数据文件。为了避免 GitHub 仓库过大，`Project2_Submission/` 默认不包含这些大体积数据。
+需要注意：本提交包已经包含完整模型代码，以及重新训练所需的 compact processed IMU 数据和标签。为避免 GitHub 仓库过大，未包含更上游的原始 IMU/Mocap 大体积文件；它们仅在重新执行最早的数据切片或坐标变换步骤时需要。
 
 若要在本文件夹内完整训练，请按如下结构放置数据：
 

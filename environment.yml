@@ -16,6 +16,7 @@ dependencies:
   - pillow=12.1
   - tensorboard=2.20
   - tqdm
+  - jupyterlab>=4.2
   - pip:
       - --extra-index-url https://download.pytorch.org/whl/cu121
       - torch==2.5.1+cu121

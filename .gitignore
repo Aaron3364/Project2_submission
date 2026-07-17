@@ -45,6 +45,12 @@ figures/generated_frontal_xz/
 *.npy
 *.npz
 
+# Reproducibility runs write regenerated checkpoints and predictions here.
+# Keep packaged aligned inputs, if present, while excluding all run outputs.
+/outputs/*
+!/outputs/extracted_walk_imu/
+!/outputs/extracted_walk_imu/**
+
 # Archives and compressed raw exports
 *.zip
 *.rar

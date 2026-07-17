@@ -1,0 +1,58 @@
+[
+  {
+    "folder": "00_pretrain_patient_holdout",
+    "notebook": "pretrain_patient_holdout.ipynb",
+    "title": "00: Build reusable subject-holdout pretrained checkpoints",
+    "source_result": "Packaged reproducibility prerequisite",
+    "runner": "pretrain"
+  },
+  {
+    "folder": "01_a1_learning_rate",
+    "notebook": "a1_learning_rate_sweep.ipynb",
+    "title": "A1: Stage 3-only fine-tuning learning-rate sweep",
+    "source_result": "real_results/a5_P4_P7_P8_P10_P15_stage3only_finetune_ratio1_with_virtual_lr_sweep_cached",
+    "runner": "a1"
+  },
+  {
+    "folder": "02_a2_holdout_test",
+    "notebook": "a2_holdout_stage3only_finetune.ipynb",
+    "title": "A2: Patient-holdout Stage 3-only fine-tuning",
+    "source_result": "real_results/a7_P1P17_holdout_stage3only_finetune_lr1e3_ratio1_with_subject_virtual_summary",
+    "runner": "holdout_stage3"
+  },
+  {
+    "folder": "03_b1_mixed_virtual_datasize",
+    "notebook": "b1_mixed_virtual_datasize_sweep.ipynb",
+    "title": "B1: Mixed-pretrained Stage 3-only fine-tuning data-size sweep",
+    "source_result": "real_results/b3_P4_P7_P8_P10_P15_stage3only_finetune_lr1e3_with_subject_virtual_finetune_rate_sweep_fixed_ratio100_testset",
+    "runner": "b1"
+  },
+  {
+    "folder": "04_b2_realonly_datasize",
+    "notebook": "b2_realonly_datasize_sweep.ipynb",
+    "title": "B2: Real-only pretraining and fine-tuning data-size ablation",
+    "source_result": "real_results/c4_realonly_pretrain_realonly_stage3only_finetune_lr1e3_datasize_sweep_fixed_ratio100_testset",
+    "runner": "b2"
+  },
+  {
+    "folder": "05_b3_direct_imu_rot6d_datasize",
+    "notebook": "b3_direct_imu_rot6d_datasize_sweep.ipynb",
+    "title": "B3: Direct IMU-to-Rot6D data-size ablation",
+    "source_result": "real_results/c5_direct_imu_rot6d_stage3only_finetune_lr1e3_with_subject_virtual_datasize_sweep_fixed_ratio100_testset",
+    "runner": "b3"
+  },
+  {
+    "folder": "06_c1_realonly_pretrain_ablation",
+    "notebook": "c1_realonly_pretrain_stage3only_holdout.ipynb",
+    "title": "C1: Real-only-pretrained Stage 3-only holdout ablation",
+    "source_result": "real_results/c1_realonly_pretrain_stage3only_finetune_lr1e3_ratio1_with_subject_virtual_ablation",
+    "runner": "c1"
+  },
+  {
+    "folder": "07_c3_direct_imu_rot6d_ablation",
+    "notebook": "c3_direct_imu_rot6d_holdout.ipynb",
+    "title": "C3: Direct IMU-to-Rot6D holdout ablation",
+    "source_result": "real_results/c3_direct_imu_rot6d_holdout_finetune_lr1e3_ratio1_with_subject_virtual_summary",
+    "runner": "c3"
+  }
+]

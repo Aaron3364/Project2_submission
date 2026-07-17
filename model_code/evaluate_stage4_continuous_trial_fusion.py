@@ -224,11 +224,13 @@ def main() -> None:
 
     pred_all = np.stack([fused[f"pred_{name}"].to_numpy(dtype=float) for name in ANGLE_NAMES], axis=-1)
     gt_all = np.stack([fused[f"gt_{name}"].to_numpy(dtype=float) for name in ANGLE_NAMES], axis=-1)
-    overall = angle_metrics_flat(pred_all, gt_all)
     per_angle = []
     for name in ANGLE_NAMES:
         per_angle.append({"angle": name, **angle_metrics_flat(fused[f"pred_{name}"], fused[f"gt_{name}"])})
-    pd.DataFrame(per_angle).to_csv(out_dir / "per_angle_metrics.csv", index=False)
+    per_angle_df = pd.DataFrame(per_angle)
+    per_angle_df.to_csv(out_dir / "per_angle_metrics.csv", index=False)
+    macro_joint_rmse = float(per_angle_df["rmse_deg"].mean())
+    pooled_legacy = angle_metrics_flat(pred_all, gt_all)
 
     plot_rows = []
     group_cols = ["domain", "subject_id", "trial_id"] if "domain" in fused.columns else ["subject_id", "trial_id"]
@@ -254,7 +256,9 @@ def main() -> None:
         },
         "num_test_trials": int(len(plot_rows)),
         "num_fused_frames": int(len(fused)),
-        "overall": overall,
+        "primary_metric": "arithmetic mean of the six sagittal joint-angle RMSE values",
+        "macro_joint_rmse_deg": macro_joint_rmse,
+        "pooled_legacy_metrics": pooled_legacy,
         "angle_names": list(ANGLE_NAMES),
     }
     (out_dir / "test_metrics.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -268,11 +272,15 @@ Method:
 - Fuse overlapping predictions with center-weighted Hann window weights.
 - Window boundary weights are floored at `{args.weight_floor}` to preserve edge coverage.
 
-Overall:
-- RMSE: {overall['rmse_deg']:.4f} deg
-- MAE: {overall['mae_deg']:.4f} deg
-- PCC: {overall['pcc']:.4f}
-- R2: {overall['r2']:.4f}
+Primary metric:
+- Macro joint RMSE: {macro_joint_rmse:.4f} deg
+- Definition: arithmetic mean of the six sagittal joint-angle RMSE values.
+
+Legacy pooled metric (all angles and frames flattened):
+- RMSE: {pooled_legacy['rmse_deg']:.4f} deg
+- MAE: {pooled_legacy['mae_deg']:.4f} deg
+- PCC: {pooled_legacy['pcc']:.4f}
+- R2: {pooled_legacy['r2']:.4f}
 
 Outputs:
 - `stage4_continuous_weighted_angle_predictions.csv`
@@ -284,7 +292,7 @@ Outputs:
 
     print(f"Output: {out_dir}")
     print(f"Trials: {len(plot_rows)}")
-    print(f"Overall RMSE={overall['rmse_deg']:.4f} deg, MAE={overall['mae_deg']:.4f} deg, PCC={overall['pcc']:.4f}")
+    print(f"Macro joint RMSE={macro_joint_rmse:.4f} deg")
 
 
 if __name__ == "__main__":

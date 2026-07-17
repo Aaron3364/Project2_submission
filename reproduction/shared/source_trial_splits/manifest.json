@@ -1,0 +1,849 @@
+{
+  "purpose": "Original whole-trial train/validation assignments for B1/B2/B3 fixed-test data-size sweeps.",
+  "source_experiment_family": "subject-specific finetune-rate sweeps and the P10 ratio=1.0 historical run",
+  "records": [
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 1042,
+      "relative_path": "P4/ratio030_seed1042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 2042,
+      "relative_path": "P4/ratio030_seed2042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 3042,
+      "relative_path": "P4/ratio030_seed3042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 1042,
+      "relative_path": "P4/ratio040_seed1042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 2042,
+      "relative_path": "P4/ratio040_seed2042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 3042,
+      "relative_path": "P4/ratio040_seed3042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 1042,
+      "relative_path": "P4/ratio060_seed1042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 2042,
+      "relative_path": "P4/ratio060_seed2042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 3042,
+      "relative_path": "P4/ratio060_seed3042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 1042,
+      "relative_path": "P4/ratio070_seed1042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 2042,
+      "relative_path": "P4/ratio070_seed2042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 3042,
+      "relative_path": "P4/ratio070_seed3042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 1042,
+      "relative_path": "P4/ratio080_seed1042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 2042,
+      "relative_path": "P4/ratio080_seed2042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 3042,
+      "relative_path": "P4/ratio080_seed3042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 1042,
+      "relative_path": "P4/ratio090_seed1042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 2042,
+      "relative_path": "P4/ratio090_seed2042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 3042,
+      "relative_path": "P4/ratio090_seed3042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 1042,
+      "relative_path": "P4/ratio100_seed1042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 2042,
+      "relative_path": "P4/ratio100_seed2042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P4",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 3042,
+      "relative_path": "P4/ratio100_seed3042/P4_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 1042,
+      "relative_path": "P7/ratio030_seed1042/P7_finetune_split_by_trial.csv",
+      "source_exists": false,
+      "copied": false
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 2042,
+      "relative_path": "P7/ratio030_seed2042/P7_finetune_split_by_trial.csv",
+      "source_exists": false,
+      "copied": false
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 3042,
+      "relative_path": "P7/ratio030_seed3042/P7_finetune_split_by_trial.csv",
+      "source_exists": false,
+      "copied": false
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 1042,
+      "relative_path": "P7/ratio040_seed1042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 2042,
+      "relative_path": "P7/ratio040_seed2042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 3042,
+      "relative_path": "P7/ratio040_seed3042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 1042,
+      "relative_path": "P7/ratio060_seed1042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 2042,
+      "relative_path": "P7/ratio060_seed2042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 3042,
+      "relative_path": "P7/ratio060_seed3042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 1042,
+      "relative_path": "P7/ratio070_seed1042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 2042,
+      "relative_path": "P7/ratio070_seed2042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 3042,
+      "relative_path": "P7/ratio070_seed3042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 1042,
+      "relative_path": "P7/ratio080_seed1042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 2042,
+      "relative_path": "P7/ratio080_seed2042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 3042,
+      "relative_path": "P7/ratio080_seed3042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 1042,
+      "relative_path": "P7/ratio090_seed1042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 2042,
+      "relative_path": "P7/ratio090_seed2042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 3042,
+      "relative_path": "P7/ratio090_seed3042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 1042,
+      "relative_path": "P7/ratio100_seed1042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 2042,
+      "relative_path": "P7/ratio100_seed2042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P7",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 3042,
+      "relative_path": "P7/ratio100_seed3042/P7_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 1042,
+      "relative_path": "P8/ratio030_seed1042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 2042,
+      "relative_path": "P8/ratio030_seed2042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 3042,
+      "relative_path": "P8/ratio030_seed3042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 1042,
+      "relative_path": "P8/ratio040_seed1042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 2042,
+      "relative_path": "P8/ratio040_seed2042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 3042,
+      "relative_path": "P8/ratio040_seed3042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 1042,
+      "relative_path": "P8/ratio060_seed1042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 2042,
+      "relative_path": "P8/ratio060_seed2042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 3042,
+      "relative_path": "P8/ratio060_seed3042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 1042,
+      "relative_path": "P8/ratio070_seed1042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 2042,
+      "relative_path": "P8/ratio070_seed2042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 3042,
+      "relative_path": "P8/ratio070_seed3042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 1042,
+      "relative_path": "P8/ratio080_seed1042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 2042,
+      "relative_path": "P8/ratio080_seed2042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 3042,
+      "relative_path": "P8/ratio080_seed3042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 1042,
+      "relative_path": "P8/ratio090_seed1042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 2042,
+      "relative_path": "P8/ratio090_seed2042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 3042,
+      "relative_path": "P8/ratio090_seed3042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 1042,
+      "relative_path": "P8/ratio100_seed1042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 2042,
+      "relative_path": "P8/ratio100_seed2042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P8",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 3042,
+      "relative_path": "P8/ratio100_seed3042/P8_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 1042,
+      "relative_path": "P10/ratio030_seed1042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 2042,
+      "relative_path": "P10/ratio030_seed2042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 3042,
+      "relative_path": "P10/ratio030_seed3042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 1042,
+      "relative_path": "P10/ratio040_seed1042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 2042,
+      "relative_path": "P10/ratio040_seed2042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 3042,
+      "relative_path": "P10/ratio040_seed3042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 1042,
+      "relative_path": "P10/ratio060_seed1042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 2042,
+      "relative_path": "P10/ratio060_seed2042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 3042,
+      "relative_path": "P10/ratio060_seed3042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 1042,
+      "relative_path": "P10/ratio070_seed1042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 2042,
+      "relative_path": "P10/ratio070_seed2042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 3042,
+      "relative_path": "P10/ratio070_seed3042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 1042,
+      "relative_path": "P10/ratio080_seed1042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 2042,
+      "relative_path": "P10/ratio080_seed2042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 3042,
+      "relative_path": "P10/ratio080_seed3042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 1042,
+      "relative_path": "P10/ratio090_seed1042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 2042,
+      "relative_path": "P10/ratio090_seed2042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 3042,
+      "relative_path": "P10/ratio090_seed3042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 1042,
+      "relative_path": "P10/ratio100_seed1042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 2042,
+      "relative_path": "P10/ratio100_seed2042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P10",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 3042,
+      "relative_path": "P10/ratio100_seed3042/P10_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 1042,
+      "relative_path": "P15/ratio030_seed1042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 2042,
+      "relative_path": "P15/ratio030_seed2042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.3,
+      "finetune_seed": 3042,
+      "relative_path": "P15/ratio030_seed3042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 1042,
+      "relative_path": "P15/ratio040_seed1042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 2042,
+      "relative_path": "P15/ratio040_seed2042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.4,
+      "finetune_seed": 3042,
+      "relative_path": "P15/ratio040_seed3042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 1042,
+      "relative_path": "P15/ratio060_seed1042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 2042,
+      "relative_path": "P15/ratio060_seed2042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.6,
+      "finetune_seed": 3042,
+      "relative_path": "P15/ratio060_seed3042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 1042,
+      "relative_path": "P15/ratio070_seed1042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 2042,
+      "relative_path": "P15/ratio070_seed2042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.7,
+      "finetune_seed": 3042,
+      "relative_path": "P15/ratio070_seed3042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 1042,
+      "relative_path": "P15/ratio080_seed1042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 2042,
+      "relative_path": "P15/ratio080_seed2042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.8,
+      "finetune_seed": 3042,
+      "relative_path": "P15/ratio080_seed3042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 1042,
+      "relative_path": "P15/ratio090_seed1042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 2042,
+      "relative_path": "P15/ratio090_seed2042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 0.9,
+      "finetune_seed": 3042,
+      "relative_path": "P15/ratio090_seed3042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 1042,
+      "relative_path": "P15/ratio100_seed1042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 2042,
+      "relative_path": "P15/ratio100_seed2042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    },
+    {
+      "subject_id": "P15",
+      "finetune_ratio": 1.0,
+      "finetune_seed": 3042,
+      "relative_path": "P15/ratio100_seed3042/P15_finetune_split_by_trial.csv",
+      "source_exists": true,
+      "copied": true
+    }
+  ],
+  "copied_count": 102,
+  "missing_count": 3,
+  "missing_note": "A missing CSV corresponds to a historical condition that was never produced; the notebooks skip it rather than invent a replacement split."
+}

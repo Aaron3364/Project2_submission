@@ -405,6 +405,10 @@ def run(args: argparse.Namespace) -> None:
         virtual_index["split"] = "train"
         virtual_index["domain"] = "virtual"
 
+    if args.no_virtual_pretrain:
+        virtual_index = virtual_index.iloc[0:0].copy()
+        virtual_data = {key: value[:0] for key, value in virtual_data.items()}
+
     real_x = append_domain_flag(real_data["x"], "real")
     virtual_x = append_domain_flag(virtual_data["x"], "virtual")
     x = np.concatenate([real_x, virtual_x], axis=0)
@@ -476,9 +480,10 @@ def run(args: argparse.Namespace) -> None:
             "excluded_real_subjects": excluded_real_subjects,
             "excluded_virtual_subjects": excluded_virtual_subjects,
             "virtual_train_only": bool(args.virtual_train_only),
-            "train": "real train windows + virtual train windows",
-            "validation": "real validation windows + virtual validation windows",
-            "test": "real test windows + virtual test windows",
+            "no_virtual_pretrain": bool(args.no_virtual_pretrain),
+            "train": "real train windows only" if args.no_virtual_pretrain else "real train windows + virtual train windows",
+            "validation": "real validation windows only" if args.no_virtual_pretrain else "real validation windows + virtual validation windows",
+            "test": "real test windows only" if args.no_virtual_pretrain else "real test windows + virtual test windows",
             "seq_len": args.seq_len,
             "stride": args.stride,
             "counts": {
@@ -646,6 +651,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--exclude_virtual_subjects", default="", help="Comma-separated virtual subjects to exclude from training.")
     parser.add_argument("--exclude_test_subject_virtual", action="store_true", help="Exclude --test_real_subject from virtual training windows.")
     parser.add_argument("--virtual_train_only", action="store_true", help="Force all remaining virtual IMU windows into the training set.")
+    parser.add_argument("--no_virtual_pretrain", action="store_true", help="Use no virtual IMU windows during base pretraining; keeps real/virtual domain feature layout unchanged.")
     parser.add_argument("--batch_size", type=int, default=128)
     parser.add_argument("--max_epochs", type=int, default=120)
     parser.add_argument("--patience", type=int, default=20)

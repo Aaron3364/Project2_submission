@@ -1,0 +1,35 @@
+{
+  "subjects": [
+    "P1",
+    "P4",
+    "P6",
+    "P7",
+    "P8",
+    "P10",
+    "P15",
+    "P17"
+  ],
+  "learning_rate": 0.001,
+  "pretrained_checkpoint_template": "outputs/pretrained/realonly_trialsplit_test{subject}_noP11_lr3e4_ep240",
+  "real_data_root": "data/processed_s1s2_mocap_s3_frame_no_extra_gravity_removal",
+  "virtual_data_root": "data/pelvis_relative_virtual_imu_real_definition",
+  "window": {
+    "length": 120,
+    "stride": 20
+  },
+  "trial_split": {
+    "unit": "trial",
+    "train": 0.7,
+    "valid": 0.15,
+    "test": 0.15,
+    "seed": 1042
+  },
+  "training": {
+    "max_epochs": 80,
+    "patience": 15,
+    "batch_size": 32
+  },
+  "stage1_stage2": "frozen real-only-pretrained checkpoints",
+  "virtual_assistance": "target-subject virtual windows are used in fine-tuning training only",
+  "output_subdirectory": "outputs/reproduction/06_c1_realonly_pretrain_ablation"
+}
